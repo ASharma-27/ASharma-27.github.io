@@ -127,21 +127,28 @@ function RocketArt() {
 }
 
 function BuoyArt() {
-  const pts = sample(waterDensityKell, 120, 0, 100);
-  const sx = (t: number) => 40 + (t / 100) * (W - 80);
-  const sy = (r: number) => 30 + ((1000.5 - r) / 42) * (H - 70);
+  // The IA's measured mean buoyant force (public/data/buoyancy.csv) against the density-only prediction.
+  const rows = fs
+    .readFileSync(nodePath.join(process.cwd(), "public/data/buoyancy.csv"), "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .slice(1)
+    .map((r) => r.split(",").map(Number));
+  const pts = rows.map(([t, air, ...w]) => [t, air - w.reduce((a, b) => a + b, 0) / w.length] as [number, number]);
+  const sx = (t: number) => 50 + (t / 95) * (W - 90);
+  const sy = (f: number) => 30 + ((0.46 - f) / 0.46) * (H - 70);
+  const f5 = pts[0][1];
+  const dens = sample((t) => (f5 * waterDensityKell(t)) / waterDensityKell(5), 60, 5, 90);
   return (
     <>
-      <rect x={40} y={30} width={W - 80} height={H - 70} fill="none" stroke="var(--line)" />
-      <path d={path(pts, sx, sy)} fill="none" stroke="var(--accent)" strokeWidth={1.8} />
-      {[5, 90].map((t) => (
-        <g key={t}>
-          <line x1={sx(t)} x2={sx(t)} y1={30} y2={H - 40} stroke="var(--faint)" strokeDasharray="2 3" />
-          <circle cx={sx(t)} cy={sy(waterDensityKell(t))} r={3} fill="var(--fg)" />
-          <text x={sx(t) + 5} y={H - 46} fontSize={10} className="font-mono" fill="var(--faint)">{t} °C</text>
-        </g>
+      <line x1={50} x2={W - 40} y1={H - 40} y2={H - 40} stroke="var(--line)" />
+      <line x1={50} x2={50} y1={30} y2={H - 40} stroke="var(--line)" />
+      <path d={path(dens, sx, sy)} fill="none" stroke="var(--plot-3)" strokeWidth={1.4} strokeDasharray="5 4" />
+      <path d={path(pts, sx, sy)} fill="none" stroke="var(--accent)" strokeWidth={1.6} />
+      {pts.map(([t, f]) => (
+        <circle key={t} cx={sx(t)} cy={sy(f)} r={3.2} fill="var(--accent)" />
       ))}
-      <text x={46} y={46} fontSize={10} className="font-mono" fill="var(--faint)">ρ(T), water</text>
+      <text x={58} y={H - 48} fontSize={10} className="font-mono" fill="var(--faint)">measured F_b vs density only</text>
     </>
   );
 }
@@ -214,12 +221,23 @@ function GenericGrid({ kind }: { kind: ArtKind }) {
     );
   }
   if (kind === "regression") {
+    // CPS1985: log wage against years of education, with the least-squares line (model M1).
+    const d = JSON.parse(fs.readFileSync(nodePath.join(process.cwd(), "public/data/salary.json"), "utf8"));
+    const pts: [number, number][] = d.scatter.map(([e, , w]: number[], i: number) => [e + (((i * 0.618) % 1) - 0.5) * 0.6, Math.log(w)]);
+    const n = pts.length;
+    const mx = pts.reduce((a, p) => a + p[0], 0) / n;
+    const my = pts.reduce((a, p) => a + p[1], 0) / n;
+    const b = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+    const sx = (e: number) => 50 + ((e - 1) / 18) * (W - 90);
+    const sy = (l: number) => 25 + ((3.9 - l) / 3.9) * (H - 60);
     return (
       <>
-        {[0, 1, 2].map((g) => (
-          <line key={g} x1={60} x2={340} y1={190 - g * 35} y2={110 - g * 35} stroke="var(--accent)" opacity={0.35 + g * 0.3} strokeWidth={1.5} />
+        <line x1={50} x2={W - 40} y1={H - 35} y2={H - 35} stroke="var(--line)" />
+        {pts.map(([x, y], i) => (
+          <circle key={i} cx={sx(x)} cy={sy(y)} r={1.6} fill="var(--accent)" opacity={0.45} />
         ))}
-        <text x={60} y={225} fontSize={10} className="font-mono" fill="var(--faint)">layout only · results pending</text>
+        <line x1={sx(2)} x2={sx(18)} y1={sy(my + b * (2 - mx))} y2={sy(my + b * (18 - mx))} stroke="var(--fg)" strokeWidth={1.6} />
+        <text x={56} y={H - 42} fontSize={10} className="font-mono" fill="var(--faint)">log wage vs years of education</text>
       </>
     );
   }
@@ -229,7 +247,6 @@ function GenericGrid({ kind }: { kind: ArtKind }) {
         {Array.from({ length: 48 }, (_, i) => (
           <rect key={i} x={90 + (i % 8) * 28} y={40 + Math.floor(i / 8) * 28} width={24} height={24} fill="var(--panel)" />
         ))}
-        <text x={90} y={225} fontSize={10} className="font-mono" fill="var(--faint)">layout only · results pending</text>
       </>
     );
   }

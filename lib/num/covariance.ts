@@ -52,6 +52,7 @@ export function sampleCov(X: Mat): Mat {
 }
 
 /** Exponentially weighted covariance (RiskMetrics style, zero mean), weights normalised over the window. */
+// region: ewma
 export function ewmaCov(X: Mat, lambda = 0.94): Mat {
   const T = X.length;
   const N = X[0].length;
@@ -65,6 +66,7 @@ export function ewmaCov(X: Mat, lambda = 0.94): Mat {
   }
   return S.map((row) => row.map((v) => v / wsum));
 }
+// endregion: ewma
 
 /**
  * Ledoit–Wolf shrinkage toward the constant-correlation target
@@ -77,11 +79,13 @@ export function ledoitWolfCC(X: Mat): { cov: Mat; delta: number } {
   const S = sampleCov(X);
   const sd = S.map((r, i) => Math.sqrt(r[i]));
 
+  // region: lw-target
   let rbar = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (i !== j) rbar += S[i][j] / (sd[i] * sd[j]);
   rbar /= N * (N - 1);
 
   const F: Mat = S.map((r, i) => r.map((v, j) => (i === j ? v : rbar * sd[i] * sd[j])));
+  // endregion: lw-target
 
   // pi_ij and theta terms
   const pi: Mat = Array.from({ length: N }, () => new Array<number>(N).fill(0));
@@ -107,9 +111,11 @@ export function ledoitWolfCC(X: Mat): { cov: Mat; delta: number } {
       else rho += (rbar / 2) * ((sd[j] / sd[i]) * thII[i][j] + (sd[i] / sd[j]) * thII[j][i]);
     }
   }
+  // region: lw-blend
   const kappa = (piSum - rho) / gamma;
   const delta = Math.max(0, Math.min(1, kappa / T));
   const cov = S.map((r, i) => r.map((v, j) => delta * F[i][j] + (1 - delta) * v));
+  // endregion: lw-blend
   return { cov, delta };
 }
 
@@ -155,6 +161,7 @@ export function rollingBacktest(opts?: { fit?: number; horizon?: number; windows
   let lastDelta = 0;
   for (let k = 0; k < windows; k++) {
     const start = k * horizon;
+    // region: backtest
     const fitX = R.slice(start, start + fit);
     const evalX = R.slice(start + fit, start + fit + horizon);
     const E = ewmaCov(fitX);
@@ -167,6 +174,7 @@ export function rollingBacktest(opts?: { fit?: number; horizon?: number; windows
       rv += pr * pr;
     }
     const realized = Math.sqrt(rv);
+    // endregion: backtest
     const stressed = regime.slice(start + fit, start + fit + horizon).reduce((a, b) => a + b, 0) / horizon;
     results.push({
       window: k + 1,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Note, ProjectHeader, Section } from "@/components/Blocks";
+import { ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import ReconDemo from "@/components/ReconDemo";
 import { bySlug } from "@/content/projects";
 import { site } from "@/content/site";
@@ -36,6 +37,13 @@ export default function Recon() {
           With hashing, this is linear in the number of records. The generator deliberately injects a duplicate that
           hides a missing trade of equal size, plus two offsetting quantity breaks, so the totals always agree.
         </p>
+        <Code file="lib/num/recon.ts" region="reconcile" caption="Group by ID, flag duplicates, then walk both sides for missing records and field breaks." />
+        <p>
+          This version compares quantity and side on a shared trade ID. A production reconciliation would also compare
+          prices, timestamps, settlement dates and fees; match on fuzzy keys (time, symbol, size, with tolerances) when
+          there is no common ID; and handle partial fills and amendments, which turn one-to-one matching into
+          many-to-one.
+        </p>
       </Section>
       <section className="py-14 border-b border-line">
         <div className="font-mono text-[0.72rem] text-faint">03</div>
@@ -47,17 +55,10 @@ export default function Recon() {
           <ReconDemo />
         </div>
       </section>
-      <Section n="04" title="Limitations">
-        <ul>
-          <li>Real reconciliations rarely share a clean common ID. Matching often needs fuzzy keys such as time, symbol and size, with tolerances.</li>
-          <li>Prices, timestamps, settlement dates and fees would also be compared. This demo checks only quantity and side.</li>
-          <li>Partial fills and trade amendments make one-to-one matching many-to-one.</li>
-        </ul>
-        <Note>
-          Code: <a className="link" href={`${repo}/lib/num/recon.ts`}>lib/num/recon.ts</a>, with a test that checks the
-          injected faults are always found while the totals agree.
-        </Note>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Full source: <a className="link" href={`${repo}/lib/num/recon.ts`}>lib/num/recon.ts</a>, with a test that
+        checks the injected faults are always found while the totals agree.
+      </p>
     </Page>
   );
 }

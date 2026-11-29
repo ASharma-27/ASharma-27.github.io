@@ -59,9 +59,11 @@ eda = {
     },
 }
 
+# region: missing
 X = df.drop(columns=target).copy()
 for c in zero_is_missing:
     X[c] = X[c].replace(0, np.nan)
+# endregion: missing
 y = df[target].values
 
 # v1 used: Insulin, Glucose, BMI, SkinThickness, Pregnancies, Age
@@ -71,6 +73,7 @@ all_features = list(X.columns)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=SEED)
 
 
+# region: pipeline
 def pipe(model, features, scale):
     steps = [("impute", SimpleImputer(strategy="median"))]
     if scale:
@@ -86,7 +89,9 @@ candidates = {
     "Gaussian naive Bayes (v1 features)": pipe(GaussianNB(), v1_features, False),
     "Gaussian naive Bayes (all features)": pipe(GaussianNB(), all_features, False),
 }
+# endregion: pipeline
 
+# region: cv
 cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=SEED)
 scoring = {"auc": "roc_auc", "bacc": "balanced_accuracy", "acc": "accuracy", "recall": "recall"}
 cv_results = {}
@@ -95,6 +100,7 @@ for name, model in candidates.items():
     cv_results[name] = {k: [float(np.mean(r[f"test_{k}"])), float(np.std(r[f"test_{k}"]))] for k in scoring}
 
 best = max(cv_results, key=lambda k: cv_results[k]["auc"][0])
+# endregion: cv
 
 test = {}
 for name, model in candidates.items():

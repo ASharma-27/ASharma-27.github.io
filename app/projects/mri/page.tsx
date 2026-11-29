@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Note, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { bySlug } from "@/content/projects";
 import { site } from "@/content/site";
 
@@ -57,24 +58,19 @@ export default function Mri() {
   const repo = `${site.links.github}/ASharma-27.github.io/blob/main/analysis/mri`;
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <Note label="Not medical advice">
-          An educational exercise in transfer learning and evaluation on a small public dataset. It is not a diagnostic
-          tool.
-        </Note>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Question">
         <p>
           Can a network pretrained on everyday photographs (ImageNet) be adapted to tell brain MRI slices with a tumour
           from those without, using only a few hundred labelled images? And how should the answer be measured so that
-          it can be trusted?
+          it can be trusted? This is an exercise in transfer learning and evaluation, not a diagnostic tool.
         </p>
       </Section>
 
       <Section n="02" title="Method">
         <p>
-          Transfer learning: take ResNet-50 [1] with its ImageNet weights, replace the final layer with a two-class
+          Transfer learning: take ResNet-50 (He et al., 2016) with its ImageNet weights, replace the final layer with a two-class
           output, and fine-tune the whole network with Adam on images resized to 224 × 224, normalised with ImageNet
           statistics, with random flips and small rotations during training.
         </p>
@@ -82,6 +78,7 @@ export default function Mri() {
           The pretrained layers already detect edges, textures and shapes. The bet is that these generic features
           transfer to MRI well enough that a small dataset can teach the rest.
         </p>
+        <Code file="analysis/mri/train.py" region="model" caption="Pretrained ResNet-50 with a new two-class output layer." />
       </Section>
 
       <Section n="03" title="Reviewing version 1">
@@ -98,6 +95,18 @@ export default function Mri() {
             </div>
           ))}
         </div>
+        <p className="mt-6">
+          The core of the fix is a three-way split, made once and saved, so the test images are never used to choose
+          anything:
+        </p>
+        <Code file="analysis/mri/train.py" region="split" caption="Stratified train / validation / test split." />
+        <Code file="analysis/mri/train.py" region="select" caption="The best epoch is chosen on validation AUC, and its weights are deep-copied so later epochs can't overwrite them." />
+        <p>
+          The dataset (Chakrabarty, 2019, on Kaggle) is a few hundred images from one public collection, with unknown
+          scanners and patients, so results would not transfer to a hospital. Several slices may come from the same
+          patient, and without patient IDs the split can&apos;t guarantee new patients in the test set, so test scores
+          may still be optimistic. And a yes/no label says nothing about tumour type, size or location.
+        </p>
       </Section>
 
       <Section n="04" title="Results">
@@ -124,28 +133,10 @@ export default function Mri() {
         )}
       </Section>
 
-      <Section n="05" title="Limitations">
-        <ul>
-          <li>A few hundred images from one public collection, with unknown scanners and patients. Results would not transfer to a hospital.</li>
-          <li>Several slices may come from the same patient. Without patient IDs, the split can&apos;t guarantee that the test set contains new patients, so test scores may still be optimistic.</li>
-          <li>A yes/no label says nothing about tumour type, size or location.</li>
-        </ul>
-      </Section>
-
-      <Section n="06" title="Code and references">
-        <ul>
-          <li><a className="link" href={`${repo}/original/brain_mri_tumor_detection.py`}>Version 1</a> (original Colab export, unchanged)</li>
-          <li><a className="link" href={`${repo}/train.py`}>Version 2</a></li>
-        </ul>
-        <div className="mt-6">
-          <References
-            items={[
-              <>K. He, X. Zhang, S. Ren and J. Sun, &ldquo;Deep residual learning for image recognition,&rdquo; <em>CVPR</em>, 770–778, 2016.</>,
-              <>N. Chakrabarty, &ldquo;Brain MRI Images for Brain Tumor Detection,&rdquo; Kaggle dataset, 2019.</>,
-            ]}
-          />
-        </div>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Source: <a className="link" href={`${repo}/original/brain_mri_tumor_detection.py`}>version 1</a> (original
+        Colab export, unchanged) and <a className="link" href={`${repo}/train.py`}>version 2</a>.
+      </p>
     </Page>
   );
 }

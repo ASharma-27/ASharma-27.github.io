@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Layout";
-import { Figure, Note, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Figure, Note, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { Heatmap } from "@/components/Heatmap";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
@@ -57,8 +58,7 @@ export default function GpPage() {
         <p className="mt-6 text-sm text-muted max-w-[68ch]">
           In my mentorship I worked with a model that treated underground reserves as a Gaussian process, updating the
           map as each new well was drilled. That dataset isn&apos;t mine to share, so this page rebuilds the idea from
-          scratch on a <strong>clearly synthetic</strong> two-dimensional field. The interactive model and all figures
-          are new for this site.
+          scratch on a <strong>clearly synthetic</strong> two-dimensional field.
         </p>
       </ProjectHeader>
 
@@ -78,7 +78,9 @@ export default function GpPage() {
         <Tex block>{"k(x,x') = \\sigma^2 \\exp\\!\\left(-\\frac{\\lVert x-x'\\rVert^2}{2\\ell^2}\\right),"}</Tex>
         <p>
           which says that nearby points have similar values, and that &ldquo;nearby&rdquo; means within a few length
-          scales <Tex>{"\\ell"}</Tex>.
+          scales <Tex>{"\\ell"}</Tex>. Here <Tex>{"\\sigma"}</Tex> and <Tex>{"\\ell"}</Tex> are set by hand; in practice
+          they are fitted by maximising the marginal likelihood, because a wrong length scale gives confidently wrong
+          uncertainty. The kernel is also stationary, assuming the field varies equally fast everywhere.
         </p>
         <p>
           Conditioning on observations <Tex>{"y"}</Tex> at points <Tex>{"X"}</Tex> (Bayes&apos; theorem, applied to a
@@ -89,6 +91,16 @@ export default function GpPage() {
           The variance formula does not depend on the measured values at all, only on <em>where</em> they were taken.
           That is why the uncertainty map can be planned before any data arrive.
         </p>
+        <p>
+          In code, both formulas come from one Cholesky factorisation <Tex>{"K + \\sigma_n^2 I = LL^{\\top}"}</Tex>,
+          which is more stable than inverting the matrix. Solving with <Tex>{"L"}</Tex> gives the weights{" "}
+          <Tex>{"\\alpha"}</Tex> for the mean and the vector <Tex>{"v = L^{-1}k_*"}</Tex> for the variance:
+        </p>
+        <Code
+          file="lib/num/gp.ts"
+          region="posterior"
+          caption={<>Exact inference on a grid. The factorisation costs <Tex>{"O(n^3)"}</Tex> in the number of observations: fine for wells, not for millions of points.</>}
+        />
       </Section>
 
       <Section n="03" title="Before and after">
@@ -181,30 +193,10 @@ export default function GpPage() {
         </Note>
       </Section>
 
-      <Section n="06" title="Limitations">
-        <ul>
-          <li>The field is synthetic. The demo shows how the method behaves, not anything about a real reservoir.</li>
-          <li>Kernel hyperparameters are fixed by hand here. In practice they are fitted by maximising the marginal likelihood, and a wrong length scale gives confidently wrong uncertainty.</li>
-          <li>A stationary kernel assumes the field varies equally fast everywhere. Real geology rarely does.</li>
-          <li>Exact inference costs <Tex>{"O(n^3)"}</Tex> in the number of observations, which is fine for wells and not for millions of points.</li>
-        </ul>
-      </Section>
-
-      <Section n="07" title="Code and references">
-        <p>
-          Implementation (Cholesky-based exact inference):{" "}
-          <a className="link" href={`${repo}/lib/num/gp.ts`}>lib/num/gp.ts</a>. Tested in{" "}
-          <a className="link" href={`${repo}/tests/numerics.test.ts`}>tests/numerics.test.ts</a>.
-        </p>
-        <div className="mt-6">
-          <References
-            items={[
-              <>C. E. Rasmussen and C. K. I. Williams, <em>Gaussian Processes for Machine Learning</em>, MIT Press, 2006.</>,
-              <>N. Cressie, <em>Statistics for Spatial Data</em>, Wiley, revised edition 1993 (kriging, the geostatistical form of the same model).</>,
-            ]}
-          />
-        </div>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Full source: <a className="link" href={`${repo}/lib/num/gp.ts`}>lib/num/gp.ts</a>, tested in{" "}
+        <a className="link" href={`${repo}/tests/numerics.test.ts`}>tests/numerics.test.ts</a>.
+      </p>
     </Page>
   );
 }

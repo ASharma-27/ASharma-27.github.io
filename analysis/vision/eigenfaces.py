@@ -93,18 +93,22 @@ def main():
         nn = KNeighborsClassifier(1).fit(Xtr, ytr)
         acc["pixels_1nn"].append(nn.score(Xte, yte))
 
+        # region: eigenfaces
         pca_full = PCA(n_components=max(KS), whiten=False, random_state=SEED).fit(Xtr)
         Ztr_all, Zte_all = pca_full.transform(Xtr), pca_full.transform(Xte)
         for k in KS:
             m = KNeighborsClassifier(1).fit(Ztr_all[:, :k], ytr)
             acc["pca_1nn"][k].append(m.score(Zte_all[:, :k], yte))
+        # endregion: eigenfaces
 
+        # region: fisherfaces
         # Fisherfaces: PCA to n_train - classes, then LDA to classes - 1
         k_f = len(tr) - len(np.unique(ytr))
         fisher = make_pipeline(PCA(n_components=k_f, random_state=SEED), LinearDiscriminantAnalysis())
         fisher.fit(Xtr, ytr)
         Ftr, Fte = fisher.transform(Xtr), fisher.transform(Xte)
         acc["fisher_1nn"].append(KNeighborsClassifier(1).fit(Ftr, ytr).score(Fte, yte))
+        # endregion: fisherfaces
 
         svm = make_pipeline(PCA(n_components=100, random_state=SEED), StandardScaler(), LinearSVC(C=0.01, max_iter=20000))
         acc["pca_svm"].append(svm.fit(Xtr, ytr).score(Xte, yte))

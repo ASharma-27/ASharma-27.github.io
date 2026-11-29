@@ -10,7 +10,12 @@ export function ProjectCard({ p, large = false }: { p: Project; large?: boolean 
   return (
     <Link href={p.href} className="group block">
       <div className="border border-line rounded-[3px] bg-panel/60 overflow-hidden transition-colors group-hover:border-faint">
-        <Art kind={p.art} className={large ? "" : ""} />
+        {p.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.image} alt="" loading="lazy" className="w-full aspect-[8/5] object-cover block" />
+        ) : (
+          <Art kind={p.art} />
+        )}
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-faint">
         <span>{p.kicker}</span>

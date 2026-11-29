@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { ButtonLink, Figure, Note, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
+import { ButtonLink, Figure, Note, Pending, ProjectHeader, Section } from "@/components/Blocks";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import InterpPlayground from "@/components/InterpPlayground";
@@ -124,7 +124,7 @@ export default function InterpolationPage() {
         <Tex block>{"L_n f(x) = \\sum_{k=1}^{n} f(x_k)\\,\\ell_k(x), \\qquad \\ell_k(x) = \\prod_{j\\neq k} \\frac{x-x_j}{x_k-x_j}."}</Tex>
         <p>
           The operator <Tex>{"L_n"}</Tex> is linear, and it reproduces polynomials of degree below <Tex>{"n"}</Tex>{" "}
-          exactly. For computation I use the barycentric form, which is numerically stable for well-chosen nodes [6].
+          exactly. For computation I use the barycentric form, which is numerically stable for well-chosen nodes (Berrut and Trefethen, 2004).
         </p>
 
         <h3 className="font-serif text-lg mt-10 mb-2">Legendre polynomials and orthogonality</h3>
@@ -160,7 +160,7 @@ export default function InterpolationPage() {
 
       <Section n="04" title="The argument">
         <p>
-          This follows the proof in my paper, which uses the comparison-polynomial approach of Erdős and Turán [1].
+          This follows the proof in my paper, which uses the comparison-polynomial approach of Erdős and Turán (1937).
           Write <Tex>{"I_n f"}</Tex> for the interpolant at the <Tex>{"n"}</Tex> zeros of <Tex>{"P_n"}</Tex>, and{" "}
           <Tex>{"E_n(f) = \\int_{-1}^{1} (f - I_n f)^2\\,dx"}</Tex>.
         </p>
@@ -211,7 +211,7 @@ export default function InterpolationPage() {
           to be the best uniform approximation of degree <Tex>{"n-1"}</Tex> turns the same steps into{" "}
           <Tex>{"\\|f - I_nf\\|_2 \\le 2\\sqrt2\\,E^*_{n-1}(f)"}</Tex>, where <Tex>{"E^*"}</Tex> is the best-approximation
           error. Rates then follow from approximation theory: for <Tex>{"|x|"}</Tex>, Bernstein&apos;s{" "}
-          <Tex>{"E^*_n(|x|)\\sim\\beta/n"}</Tex> [15] gives at least <Tex>{"O(1/n)"}</Tex>.
+          <Tex>{"E^*_n(|x|)\\sim\\beta/n"}</Tex> (Bernstein, 1914) gives at least <Tex>{"O(1/n)"}</Tex>.
         </p>
       </Section>
 
@@ -239,7 +239,7 @@ export default function InterpolationPage() {
         </p>
       </Section>
 
-      <Section n="06" title="Numerical experiments (new)">
+      <Section n="06" title="Numerical experiments">
         <p>
           The paper itself is analytical. The experiments in this section were computed for this site, to test the
           theorem beyond the two worked cases. Every number below is computed at build time. Errors are integrated with a 64-panel, 20-point composite
@@ -396,34 +396,16 @@ export default function InterpolationPage() {
         </div>
       </section>
 
-      <Section n="08" title="Limitations">
-        <ul>
-          <li>
-            <strong>Mean-square, not uniform.</strong> The theorem controls average error only. By Faber&apos;s theorem
-            [16], no fixed scheme of nodes makes interpolants converge uniformly for every continuous function. Figure 4
-            shows the maximum error for <Tex>{"|x|"}</Tex> falling far more slowly than the L² error.
-          </li>
-          <li>
-            <strong>Continuity is essential to the argument.</strong> Step 2 relies on the Weierstrass theorem, which
-            needs <Tex>{"f"}</Tex> continuous. Discontinuous functions are outside the scope of this investigation.
-          </li>
-          <li>
-            <strong>Exact data.</strong> The analysis assumes exact function values. With noisy data, a polynomial that
-            matches every observation also matches every error. That is the setting where regularisation, not
-            interpolation, is appropriate.
-          </li>
-          <li>
-            <strong>Floating point.</strong> For equally spaced nodes, rounding errors are amplified by the growing
-            Lebesgue constant. Some of the divergence in Figure 3 past about 40 nodes is numerical, not mathematical.
-          </li>
-          <li>
-            <strong>One interval, one weight.</strong> The results here use <Tex>{"[-1,1]"}</Tex> and weight 1. Other
-            orthogonal-polynomial families lead to analogous results in their own weighted norms.
-          </li>
-        </ul>
-      </Section>
-
-      <Section n="09" title="Connections">
+      <Section n="08" title="Scope and connections">
+        <p>
+          <strong>What the theorem promises.</strong> It controls average (mean-square) error only. By Faber&apos;s
+          theorem (1914), no fixed scheme of nodes makes interpolants converge uniformly for every continuous function,
+          which is why the maximum error for <Tex>{"|x|"}</Tex> in Figure 4 falls far more slowly than the L² error.
+          Continuity is essential: Step 2 relies on the Weierstrass theorem. The analysis also assumes exact values on
+          <Tex>{"[-1,1]"}</Tex> with weight 1; other orthogonal-polynomial families give analogous results in their own
+          weighted norms. And for equally spaced nodes, part of the divergence in Figure 3 past about 40 nodes is
+          floating-point rounding amplified by the growing Lebesgue constant, not mathematics.
+        </p>
         <p>
           <strong>Model reliability.</strong> An interpolant has zero training error by construction, yet it can be
           arbitrarily wrong between nodes. Figure 1 is a picture of overfitting with no noise involved. The lesson that
@@ -447,13 +429,13 @@ export default function InterpolationPage() {
         </p>
       </Section>
 
-      <Section n="10" title="Timeline">
+      <Section n="09" title="Timeline">
         <ol className="!list-none !pl-0 space-y-4">
           {[
             ["Summer 2026", "Taught myself calculus and began the independent investigation of interpolation and convergence."],
             ["2026–27", "Wrote up the proof, worked examples and limitations as a research paper. The investigation was also developed into my IB Mathematics Extended Essay."],
             ["Nov 2026", "Paper typeset."],
-            ["Nov 2026", "Interactive figures, numerical experiments and playground built for this page (new)."],
+            ["Nov 2026", "Interactive figures, numerical experiments and playground built for this page."],
           ].map(([d, t], i) => (
             <li key={i} className="grid grid-cols-[8rem_1fr] gap-4 !mt-0">
               <span className="font-mono text-sm text-faint">{d}</span>
@@ -464,7 +446,7 @@ export default function InterpolationPage() {
         <Pending title="Confirm the exact start date of the summer investigation" />
       </Section>
 
-      <Section n="11" title="Paper and code">
+      <Section n="10" title="Paper and code">
         <div className="not-prose flex flex-wrap gap-4 items-center">
           <ButtonLink href="/papers/lagrange-interpolation-legendre-zeros.pdf">Download the paper (PDF, 18 pp.)</ButtonLink>
         </div>
@@ -481,29 +463,6 @@ export default function InterpolationPage() {
         </ul>
       </Section>
 
-      <Section n="12" title="References">
-        <References
-          items={[
-            <>P. Erdős and P. Turán, &ldquo;On interpolation I. Quadrature- and mean-convergence in the Lagrange-interpolation,&rdquo; <em>Annals of Mathematics</em> 38(1), 142–155, 1937.</>,
-            <>T. A. Driscoll and R. J. Braun, &ldquo;Polynomial interpolation,&rdquo; <em>Fundamentals of Numerical Computation</em>, online edition, §9.1.</>,
-            <>F. M. S. Lima, &ldquo;Lecture notes on Legendre polynomials: their origin and main properties,&rdquo; arXiv:2210.10942v2, 2022 (rev. 2025).</>,
-            <>Stanford University, &ldquo;Gaussian quadrature,&rdquo; MATH 114 lecture module.</>,
-            <>MIT OpenCourseWare, <em>18.100A Real Analysis</em>, complete lecture notes, 2020.</>,
-            <>J.-P. Berrut and L. N. Trefethen, &ldquo;Barycentric Lagrange interpolation,&rdquo; <em>SIAM Review</em> 46(3), 501–517, 2004.</>,
-            <>T. Betcke, &ldquo;Introduction to interpolation,&rdquo; MATH0058 lecture notes, 2022.</>,
-            <>T. Betcke, &ldquo;Numerical quadrature,&rdquo; MATH0058 lecture notes, 2022.</>,
-            <>L. N. Trefethen, &ldquo;Six myths of polynomial interpolation and quadrature,&rdquo; <em>Mathematics Today</em> 47, 184–188, 2011.</>,
-            <>L. N. Trefethen, <em>Approximation Theory and Approximation Practice</em>, lecture notes, 2010 (book: SIAM, 2013).</>,
-            <>scikit-learn developers, &ldquo;Polynomial and spline interpolation,&rdquo; scikit-learn documentation.</>,
-            <>University of Toronto, &ldquo;Regularization,&rdquo; CSC311: Introduction to Machine Learning.</>,
-            <>University of California, Berkeley, &ldquo;Overfitting,&rdquo; Stat 20, Spring 2025.</>,
-            <>C. Runge, &ldquo;Über empirische Funktionen und die Interpolation zwischen äquidistanten Ordinaten,&rdquo; <em>Zeitschrift für Mathematik und Physik</em> 46, 224–243, 1901.</>,
-            <>S. Bernstein, &ldquo;Sur la meilleure approximation de |x| par des polynomes de degrés donnés,&rdquo; <em>Acta Mathematica</em> 37, 1–57, 1914.</>,
-            <>G. Faber, &ldquo;Über die interpolatorische Darstellung stetiger Funktionen,&rdquo; <em>Jahresbericht der Deutschen Mathematiker-Vereinigung</em> 23, 1914.</>,
-          ]}
-        />
-        <p className="mt-5 text-sm text-muted">[1]–[13] are the paper&apos;s own references. [14]–[16] were added for the material on this page that goes beyond the paper.</p>
-      </Section>
     </Page>
   );
 }

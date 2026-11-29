@@ -7,7 +7,7 @@ export function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export function StatusTag({ p }: { p: Project }) {
-  const dot = p.status === "ongoing" ? "bg-accent" : p.status === "extension" ? "bg-[var(--plot-3)]" : "bg-fg";
+  const dot = p.status === "ongoing" ? "bg-accent" : "bg-fg";
   return (
     <span className="inline-flex items-center gap-2">
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />

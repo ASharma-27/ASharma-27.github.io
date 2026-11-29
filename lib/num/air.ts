@@ -34,6 +34,7 @@ export function sampleTimes(n: number, hours: number, method: Method): number[] 
   return Array.from({ length: n }, (_, i) => Math.round((i * (hours - 1)) / (n - 1)));
 }
 
+// region: reconstruct
 export function reconstruct(series: number[], times: number[], method: Method): number[] {
   const H = series.length;
   if (method === "linear") {
@@ -49,6 +50,7 @@ export function reconstruct(series: number[], times: number[], method: Method): 
   const p = interpolant(xs, times.map((t) => series[t]));
   return Array.from({ length: H }, (_, t) => p((2 * t) / (H - 1) - 1));
 }
+// endregion: reconstruct
 
 export function evaluate(series: number[], recon: number[], times: number[], threshold = 25) {
   const sampled = new Set(times);
