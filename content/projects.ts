@@ -246,12 +246,13 @@ export const projects: Project[] = [
     kicker: "Computer vision",
     summary:
       "Two photographs of the same person can differ more than photographs of two people. What should a model compare?",
-    dates: "Grade 10 – 11 (2024–26)",
-    role: "Mentorship project",
-    status: "completed",
+    dates: "Mentorship 2024–26; this version 2026",
+    role: "Mentorship project; new analysis written for this site",
+    status: "extension",
+    statusNote: "results pending",
     art: "vision",
-    ready: false,
-    pending: ["Original code", "A public, consented dataset choice (e.g. a licensed benchmark)"],
+    ready: true,
+    pending: ["Run analysis/vision/eigenfaces.py and commit public/data/vision.json", "Original mentorship code, if you find it"],
   },
   {
     slug: "engineering-club",
