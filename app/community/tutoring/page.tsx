@@ -45,8 +45,7 @@ export default function Tutoring() {
         </ul>
       </Section>
 
-      <Section n="03" title="Sample resources">
-        <Note label="New">These worked examples were written for this site in the style of my lessons. They are not copies of materials I used with students.</Note>
+      <Section n="03" title="Sample lessons">
 
         <h3 className="font-serif text-lg mt-8 mb-2">1 · Counting roots with a moving line</h3>
         <p>

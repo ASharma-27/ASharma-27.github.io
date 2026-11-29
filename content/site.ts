@@ -9,12 +9,12 @@ export const site = {
   shortName: "A. Sharma",
   tagline: "Mathematics, computation, and the systems they describe.",
   description:
-    "Research notes, computational projects and experiments in mathematics, modelling, physics and engineering.",
+    "Research, applied modelling and experiments in mathematics, physics and engineering.",
   url: "https://asharma-27.github.io",
   links: {
     github: "https://github.com/ASharma-27",
     // PENDING: fill these in when available.
-    arbor: null as string | null,
+    arbor: "https://arbormodelling.com/" as string | null,
     tutoring: null as string | null,
     vedicSadhana: null as string | null,
     email: null as string | null, // deliberately left off the public site unless you want it here
@@ -29,7 +29,8 @@ export const site = {
   nav: [
     { href: "/", label: "Home" },
     { href: "/research/", label: "Research" },
-    { href: "/projects/", label: "Computational" },
+    { href: "/projects/", label: "Applied Modelling" },
+    { href: "/arbor/", label: "Arbor" },
     { href: "/physics/", label: "Physics & Engineering" },
     { href: "/community/", label: "Community" },
     { href: "/about/", label: "About" },

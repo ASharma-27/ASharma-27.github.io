@@ -19,7 +19,7 @@ export default function About() {
           Most of my projects come back to one idea. A model that agrees with the data it was built from has not yet
           told you anything about the data it wasn&apos;t. My{" "}
           <Link className="link" href="/research/interpolation/">research on interpolation</Link> asks it of polynomials, the{" "}
-          <Link className="link" href="/projects/meridian/">Meridian backtests</Link> ask it of portfolio risk, and the{" "}
+          <Link className="link" href="/arbor/">Meridian backtests</Link> ask it of portfolio risk, and the{" "}
           <Link className="link" href="/projects/gaussian-processes/">Gaussian process</Link> work makes the answer
           visible as uncertainty.
         </p>
@@ -39,8 +39,7 @@ export default function About() {
           </li>
           <li>
             <strong>Badminton.</strong> I have played since I was six and trained with a coach from age fourteen.
-            Thinking about a swing as angular velocity times radius changed how I play; there is a short{" "}
-            <Link className="link" href="/physics/notes/">note</Link> on it.
+            Thinking about a swing as angular velocity times radius changed how I play.
           </li>
           <li>
             <strong>Teaching.</strong> <Link className="link" href="/community/tutoring/">Tutoring</Link> Grade 9–10

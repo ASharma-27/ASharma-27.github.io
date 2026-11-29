@@ -59,3 +59,9 @@ a { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } * { scroll-behavior: auto !important; } }
 
 input[type="range"] { accent-color: var(--accent); }
+
+/* Syntax-highlighted code excerpts (shiki dual theme) */
+.code-block pre { margin: 0; padding: 1rem 1.15rem; background: transparent !important; }
+.code-block code { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.code-block span { color: var(--shiki-light); }
+@media (prefers-color-scheme: dark) { .code-block span { color: var(--shiki-dark); } }

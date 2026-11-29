@@ -8,8 +8,9 @@ import { site } from "@/content/site";
 
 const sections = [
   { href: "/research/", title: "Research", text: "Numerical analysis: interpolation, convergence, and when an approximation can be trusted." },
-  { href: "/projects/", title: "Computational projects", text: "Risk models, Gaussian processes, classification and regression, written up with their evaluation." },
-  { href: "/physics/", title: "Physics & engineering", text: "Biomechanics, buoyancy, model rocketry, and short notes on the mathematics behind physical laws." },
+  { href: "/projects/", title: "Applied modelling", text: "Gaussian processes, classification, regression and computer vision: the method, the code and what it computed." },
+  { href: "/arbor/", title: "Arbor", text: "Portfolio risk analytics: testing covariance estimators out of sample for Meridian, Arbor's risk engine." },
+  { href: "/physics/", title: "Physics & engineering", text: "Biomechanics, buoyancy and model rocketry." },
   { href: "/community/", title: "Community", text: "Teaching mathematics, building a CAD and coding curriculum, and volunteering with the Vedic Sadhana Foundation." },
 ];
 

@@ -58,13 +58,7 @@ export default function Vision() {
 
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <Note label="New version">
-          The mentorship version of this project isn&apos;t available, so this is a new analysis written in 2026 on a
-          small public research dataset. It is educational. It is not, and is not intended to become, a surveillance or
-          security tool.
-        </Note>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Question">
         <p>

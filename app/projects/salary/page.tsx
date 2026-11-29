@@ -52,12 +52,7 @@ export default function Salary() {
 
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <Note label="New version">
-          My mentorship started with this question in a spreadsheet, modelling data scientists&apos; salaries. That
-          original isn&apos;t available, so this is a new analysis written in 2026 on a public, classic dataset.
-        </Note>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Question">
         <p>
@@ -68,6 +63,10 @@ export default function Salary() {
           Adding work experience to a graph of salary against education changes the question from a <em>marginal</em>{" "}
           comparison (all workers) to a <em>conditional</em> one (workers with the same experience). The two can give
           different answers, and seeing why is the point of the exercise.
+        </p>
+        <p>
+          The question started in my mentorship as a spreadsheet model of data scientists&apos; salaries. This version
+          (2026) answers it properly on a public dataset.
         </p>
       </Section>
 

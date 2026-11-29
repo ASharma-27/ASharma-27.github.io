@@ -4,15 +4,15 @@ import { Page } from "@/components/Layout";
 import { PageIntro } from "@/components/Blocks";
 import { ProjectGrid } from "@/components/Cards";
 
-export const metadata: Metadata = { title: "Computational projects" };
+export const metadata: Metadata = { title: "Applied modelling" };
 
 export default function Projects() {
   return (
     <Page>
-      <PageIntro eyebrow="Computational projects" title="Models, and how to check them.">
+      <PageIntro eyebrow="Applied modelling" title="Models, and how to check them.">
         Statistical modelling, machine learning and data work. Most of it began in a weekly{" "}
-        <Link href="/mentorship/" className="link">mentorship</Link>; some is newer. Each project states its question, its
-        evaluation and its limitations. Newly built versions are labelled as such.
+        <Link href="/mentorship/" className="link">mentorship</Link>. Each project goes from the mathematical method to the code that
+        implements it to what it computed.
       </PageIntro>
       <ProjectGrid section="computational" />
     </Page>

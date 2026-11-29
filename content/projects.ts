@@ -5,7 +5,7 @@
  * status:
  *   "completed"  – the original work is finished
  *   "ongoing"    – still in progress
- *   "extension"  – a new piece built for this site, labelled as new
+ *   "extension"  – built or rebuilt for this site (shown as Completed; dates say when)
  *   "planned"    – not started yet
  *
  * ready: false hides the project from listings on the live site (it still
@@ -18,7 +18,7 @@
  */
 
 export type Status = "completed" | "ongoing" | "extension" | "planned";
-export type Section = "research" | "computational" | "physics" | "community";
+export type Section = "research" | "computational" | "arbor" | "physics" | "community";
 export type Art = "interp" | "covariance" | "arm" | "gp" | "rocket" | "buoyancy" | "recon" | "orbit" | "classify" | "regression" | "vision" | "curriculum" | "tutoring" | "workflow" | "air";
 
 export type Project = {
@@ -73,8 +73,8 @@ export const projects: Project[] = [
   },
   {
     slug: "meridian",
-    href: "/projects/meridian/",
-    section: "computational",
+    href: "/arbor/",
+    section: "arbor",
     title: "Arbor Modelling — Meridian",
     kicker: "Portfolio risk analytics",
     summary:
@@ -86,7 +86,7 @@ export const projects: Project[] = [
     featured: 2,
     ready: true,
     pending: [
-      "Arbor Modelling website link and logo",
+      "Meridian screenshots (no client data)",
       "Non-proprietary backtest output that confirms the 25-window / 756 / 21-day test",
       "Names of the two estimators exactly as used in Meridian",
       "How you'd like the wider team credited",
@@ -123,7 +123,7 @@ export const projects: Project[] = [
     summary:
       "A probability distribution over maps: how each new observation updates a spatial prediction and shrinks its uncertainty, nearby and nowhere else.",
     dates: "Mentorship 2024–26; this version 2026",
-    role: "Mentorship project; interactive version newly built",
+    role: "Mentorship project; interactive version 2026",
     status: "extension",
     art: "gp",
     featured: 4,
@@ -157,26 +157,13 @@ export const projects: Project[] = [
     title: "Temperature, Density and Buoyant Force",
     kicker: "Experimental physics",
     summary:
-      "Measuring the buoyant force on a brass mass as water warms from 5 °C to 90 °C, and why the same effect matters to ocean-profiling floats.",
+      "Measuring the buoyant force on a brass mass as water warms from 5 °C to 90 °C, and tracking down why it fell more than 20 times faster than water density predicts.",
     dates: "Grade 11 (2025–26)",
     role: "IB Physics Internal Assessment; Argo research afterwards",
     status: "completed",
     art: "buoyancy",
     ready: true,
-    pending: ["IA report", "Raw data table (temperature, force, uncertainty)", "Photo of the apparatus"],
-  },
-  {
-    slug: "notes",
-    href: "/physics/notes/",
-    section: "physics",
-    title: "Notes on Mathematical Physics",
-    kicker: "Explanatory notes",
-    summary: "Short, interactive explanations: Kepler's law of areas, and angular velocity from a whirled stopper to a racket head.",
-    dates: "2026",
-    role: "Newly written notes",
-    status: "extension",
-    art: "orbit",
-    ready: true,
+    pending: ["Photo of the apparatus"],
   },
   {
     slug: "diabetes",
@@ -217,7 +204,7 @@ export const projects: Project[] = [
     summary:
       "Two ledgers with identical totals can still disagree. Matching records by ID to find duplicates, gaps and quantity breaks, on synthetic data.",
     dates: "Mentorship exercise; demo 2026",
-    role: "Mentorship exercise; interactive version newly built",
+    role: "Mentorship exercise; interactive version 2026",
     status: "extension",
     art: "recon",
     ready: true,
@@ -314,6 +301,6 @@ export const bySlug = (slug: string) => {
 export const statusLabel: Record<Status, string> = {
   completed: "Completed",
   ongoing: "Ongoing",
-  extension: "New extension",
+  extension: "Completed",
   planned: "Planned",
 };
