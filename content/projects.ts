@@ -48,7 +48,7 @@ export const projects: Project[] = [
     summary:
       "Why interpolating a continuous function at the zeros of Legendre polynomials converges in mean square, and why equally spaced points can fail.",
     dates: "Summer 2026 – 2026–27",
-    role: "Independent investigation, later developed into my IB Mathematics Extended Essay",
+    role: "Independent research",
     status: "completed",
     art: "interp",
     featured: 1,

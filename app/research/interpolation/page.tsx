@@ -54,7 +54,7 @@ export default function InterpolationPage() {
     eq: tableNs.map((n) => l2Error(t.f, interpolate(t.f, "equispaced", n).p)),
   }));
 
-  // ---- Worked example from the essay
+  // ---- Worked example from the paper
   const e2 = l2Error(absf, interpolate(absf, "legendre", 2).p) ** 2;
   const e3 = l2Error(absf, interpolate(absf, "legendre", 3).p) ** 2;
 
@@ -71,8 +71,8 @@ export default function InterpolationPage() {
     <Page>
       <ProjectHeader p={p}>
         <p className="mt-6 text-sm text-muted max-w-[68ch]">
-          This began as an independent investigation the summer I taught myself calculus, and was later developed into
-          my IB Mathematics Extended Essay. It is not a published or peer-reviewed paper. The theorem at its centre is
+          Independent research begun the summer I taught myself calculus. It is not a published or peer-reviewed paper.
+          The investigation was later developed into my IB Mathematics Extended Essay. The theorem at its centre is
           classical (Erdős and Turán, 1937); my work was to understand why it holds, and to test where its assumptions
           matter.
         </p>
@@ -160,7 +160,7 @@ export default function InterpolationPage() {
 
       <Section n="04" title="The argument">
         <p>
-          This follows the proof in my essay, which uses the comparison-polynomial approach of Erdős and Turán [1].
+          This follows the proof in my paper, which uses the comparison-polynomial approach of Erdős and Turán [1].
           Write <Tex>{"I_n f"}</Tex> for the interpolant at the <Tex>{"n"}</Tex> zeros of <Tex>{"P_n"}</Tex>, and{" "}
           <Tex>{"E_n(f) = \\int_{-1}^{1} (f - I_n f)^2\\,dx"}</Tex>.
         </p>
@@ -207,7 +207,7 @@ export default function InterpolationPage() {
         </p>
         <p>
           <strong>What the argument does not give.</strong> Weierstrass guarantees that <Tex>{"q"}</Tex> exists but not
-          how large its degree must be, so the proof gives no rate. A remark beyond the essay: taking <Tex>{"q"}</Tex>{" "}
+          how large its degree must be, so the proof gives no rate. A remark beyond the paper: taking <Tex>{"q"}</Tex>{" "}
           to be the best uniform approximation of degree <Tex>{"n-1"}</Tex> turns the same steps into{" "}
           <Tex>{"\\|f - I_nf\\|_2 \\le 2\\sqrt2\\,E^*_{n-1}(f)"}</Tex>, where <Tex>{"E^*"}</Tex> is the best-approximation
           error. Rates then follow from approximation theory: for <Tex>{"|x|"}</Tex>, Bernstein&apos;s{" "}
@@ -217,7 +217,7 @@ export default function InterpolationPage() {
 
       <Section n="05" title="Worked example: |x|">
         <p>
-          The essay tests the scope of the theorem on <Tex>{"f(x)=|x|"}</Tex>, which is continuous but has a corner at
+          The paper tests the scope of the theorem on <Tex>{"f(x)=|x|"}</Tex>, which is continuous but has a corner at
           0. With two nodes <Tex>{"\\pm 1/\\sqrt3"}</Tex>, the interpolant is the constant{" "}
           <Tex>{"1/\\sqrt3"}</Tex>; with three nodes <Tex>{"0, \\pm\\sqrt{3/5}"}</Tex> it is{" "}
           <Tex>{"\\sqrt{5/3}\\,x^2"}</Tex>. Integrating by hand:
@@ -229,7 +229,7 @@ export default function InterpolationPage() {
           <span className="font-mono">{e3.toFixed(6)}</span>.
         </Note>
         <p>
-          The essay also shows that interpolation is not the best fit. Among all lines <Tex>{"c+dx"}</Tex>,
+          The paper also shows that interpolation is not the best fit. Among all lines <Tex>{"c+dx"}</Tex>,
         </p>
         <Tex block>{"\\int_{-1}^{1} (|x| - c - dx)^2\\,dx = \\tfrac16 + 2\\left(c-\\tfrac12\\right)^2 + \\tfrac23 d^2,"}</Tex>
         <p>
@@ -241,7 +241,7 @@ export default function InterpolationPage() {
 
       <Section n="06" title="Numerical experiments (new)">
         <p>
-          The essay itself is analytical. The experiments in this section were computed for this site, to test the
+          The paper itself is analytical. The experiments in this section were computed for this site, to test the
           theorem beyond the two worked cases. Every number below is computed at build time. Errors are integrated with a 64-panel, 20-point composite
           Gauss–Legendre rule, with <Tex>{"x=0"}</Tex> on a panel boundary so the corner of <Tex>{"|x|"}</Tex> is
           handled accurately. The code is in{" "}
@@ -437,7 +437,7 @@ export default function InterpolationPage() {
         </p>
         <p>
           <strong>Gaussian processes.</strong> In the noise-free limit, a Gaussian process posterior mean interpolates
-          its observations exactly. Its posterior variance makes visible the same question this essay asks: how much
+          its observations exactly. Its posterior variance makes visible the same question this research asks: how much
           can we trust the model between the points? See the{" "}
           <a className="link" href="/projects/gaussian-processes/">Gaussian process project</a>.
         </p>
@@ -451,8 +451,8 @@ export default function InterpolationPage() {
         <ol className="!list-none !pl-0 space-y-4">
           {[
             ["Summer 2026", "Taught myself calculus and began the independent investigation of interpolation and convergence."],
-            ["2026–27", "Developed the investigation into my IB Mathematics Extended Essay."],
-            ["Nov 2026", "Final essay typeset."],
+            ["2026–27", "Wrote up the proof, worked examples and limitations as a research paper. The investigation was also developed into my IB Mathematics Extended Essay."],
+            ["Nov 2026", "Paper typeset."],
             ["Nov 2026", "Interactive figures, numerical experiments and playground built for this page (new)."],
           ].map(([d, t], i) => (
             <li key={i} className="grid grid-cols-[8rem_1fr] gap-4 !mt-0">
@@ -466,10 +466,10 @@ export default function InterpolationPage() {
 
       <Section n="11" title="Paper and code">
         <div className="not-prose flex flex-wrap gap-4 items-center">
-          <ButtonLink href="/papers/lagrange-interpolation-legendre-zeros.pdf">Download the essay (PDF, 18 pp.)</ButtonLink>
+          <ButtonLink href="/papers/lagrange-interpolation-legendre-zeros.pdf">Download the paper (PDF, 18 pp.)</ButtonLink>
         </div>
         <p className="mt-6">
-          IB Mathematics Extended Essay, 3,946 words. Not peer-reviewed. Sections: constructing the interpolant;
+          About 3,900 words. Not published or peer-reviewed. Sections: constructing the interpolant;
           defining convergence; Legendre node properties; exact quadrature and positive weights; the convergence proof;
           a worked example with <Tex>{"|x|"}</Tex>; limitations, including noisy data and overfitting.
         </p>
@@ -502,7 +502,7 @@ export default function InterpolationPage() {
             <>G. Faber, &ldquo;Über die interpolatorische Darstellung stetiger Funktionen,&rdquo; <em>Jahresbericht der Deutschen Mathematiker-Vereinigung</em> 23, 1914.</>,
           ]}
         />
-        <p className="mt-5 text-sm text-muted">[1]–[13] are the essay&apos;s own references. [14]–[16] were added for the material on this page that goes beyond the essay.</p>
+        <p className="mt-5 text-sm text-muted">[1]–[13] are the paper&apos;s own references. [14]–[16] were added for the material on this page that goes beyond the paper.</p>
       </Section>
     </Page>
   );

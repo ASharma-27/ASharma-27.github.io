@@ -18,7 +18,7 @@ export default function About() {
         <p>
           Most of my projects come back to one idea. A model that agrees with the data it was built from has not yet
           told you anything about the data it wasn&apos;t. My{" "}
-          <Link className="link" href="/research/interpolation/">Extended Essay</Link> asks it of polynomials, the{" "}
+          <Link className="link" href="/research/interpolation/">research on interpolation</Link> asks it of polynomials, the{" "}
           <Link className="link" href="/projects/meridian/">Meridian backtests</Link> ask it of portfolio risk, and the{" "}
           <Link className="link" href="/projects/gaussian-processes/">Gaussian process</Link> work makes the answer
           visible as uncertainty.

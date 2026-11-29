@@ -38,7 +38,7 @@ export default function AirQuality() {
     <Page>
       <ProjectHeader p={p}>
         <Note label="Reconstruction">
-          I originally ran this test during my Extended Essay research on public hourly air-quality data. This page is a
+          I originally ran this test during my research on interpolation, using public hourly air-quality data. This page is a
           later reconstruction written for the site.{" "}
           {real ? "It uses real hourly data." : "Until the original data is added, it runs on a clearly synthetic series."}
         </Note>
@@ -131,7 +131,7 @@ export default function AirQuality() {
         <p className="mt-6">
           Counting &ldquo;episodes caught&rdquo; alone would be misleading: an oscillating polynomial crosses the threshold
           everywhere, so it &ldquo;catches&rdquo; peaks while raising false alarms for hours on end. Error and false alarms
-          have to be read together. The lesson matches the essay. Node placement controls whether a global interpolant
+          have to be read together. The lesson matches the research. Node placement controls whether a global interpolant
           is stable at all, but even a stable one only converges <em>on average</em>, and a brief peak is exactly the
           kind of local feature that mean-square convergence allows an approximation to miss. For detecting episodes,
           sampling often enough matters more than choosing a cleverer curve.
