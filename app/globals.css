@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #fbfbfa;
+  --fg: #141414;
+  --muted: #5f5f5c;
+  --faint: #8d8d89;
+  --line: #e4e4e0;
+  --panel: #f2f2ef;
+  --accent: #2f4fd6;
+  --plot-1: #141414;
+  --plot-2: #2f4fd6;
+  --plot-3: #b4532a;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0c0d;
+    --fg: #ececea;
+    --muted: #a3a3a0;
+    --faint: #75756f;
+    --line: #26262a;
+    --panel: #151518;
+    --accent: #8ea2ff;
+    --plot-1: #ececea;
+    --plot-2: #8ea2ff;
+    --plot-3: #e08a5f;
+    color-scheme: dark;
+  }
+}
+
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--fg); font-feature-settings: "ss01", "cv11"; }
+::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+
+a { text-decoration: none; }
+.link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-color .15s; }
+.link:hover { text-decoration-color: var(--accent); }
+
+.prose-body { font-size: 1.0625rem; line-height: 1.72; color: var(--fg); }
+.prose-body p + p { margin-top: 1.05em; }
+.prose-body p { max-width: 68ch; }
+.prose-body ul { list-style: none; padding: 0; max-width: 68ch; }
+.prose-body ul > li { position: relative; padding-left: 1.25em; margin-top: .45em; }
+.prose-body ul > li::before { content: ""; position: absolute; left: .2em; top: .78em; width: .45em; height: 1px; background: var(--faint); }
+.prose-body ol { list-style: decimal; padding-left: 1.3em; max-width: 68ch; }
+.prose-body ol > li { margin-top: .45em; padding-left: .2em; }
+.prose-body strong { font-weight: 600; }
+.prose-body em { font-style: italic; }
+.prose-body code { font-family: "JetBrains Mono", monospace; font-size: .86em; background: var(--panel); padding: .1em .35em; border-radius: 3px; }
+
+.katex { font-size: 1.06em; }
+.katex-display { margin: 1.25em 0; overflow-x: auto; overflow-y: hidden; padding: .25em 0; }
+
+.reveal { animation: reveal .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .reveal { animation: none; } * { scroll-behavior: auto !important; } }
+
+input[type="range"] { accent-color: var(--accent); }
