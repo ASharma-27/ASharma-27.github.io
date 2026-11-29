@@ -5,9 +5,8 @@
  */
 
 export const site = {
-  // CONFIRM: the name you want shown publicly.
-  name: "Rajan Sharma",
-  shortName: "R. Sharma",
+  name: "Amit Sharma",
+  shortName: "A. Sharma",
   tagline: "Mathematics, computation, and the systems they describe.",
   description:
     "Research notes, computational projects and experiments in mathematics, modelling, physics and engineering.",

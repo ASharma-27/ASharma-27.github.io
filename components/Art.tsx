@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import nodePath from "node:path";
 /**
  * Project preview images. Each is drawn from the project's own mathematics
  * (computed at build time) rather than from stock imagery.
@@ -6,6 +8,7 @@ import { interpolate, sample, TEST_FUNCTIONS } from "@/lib/num/interp";
 import { initialWells, posteriorGrid } from "@/lib/num/gp";
 import { rollingBacktest, toCorr } from "@/lib/num/covariance";
 import { orbitPosition, waterDensityKell } from "@/lib/num/physics";
+import { reconstruct, sampleTimes, syntheticPM25 } from "@/lib/num/air";
 import type { Art as ArtKind } from "@/content/projects";
 
 const W = 400;
@@ -164,6 +167,22 @@ function OrbitArt() {
   );
 }
 
+function AirArt() {
+  const s = syntheticPM25();
+  const t = sampleTimes(29, s.length, "linear");
+  const r = reconstruct(s, t, "linear");
+  const sx = (x: number) => 20 + (x / (s.length - 1)) * (W - 40);
+  const sy = (y: number) => H - 30 - (y / 55) * (H - 60);
+  return (
+    <>
+      <line x1={20} x2={W - 20} y1={sy(25)} y2={sy(25)} stroke="var(--faint)" strokeDasharray="3 3" />
+      <path d={path(s.map((v, i) => [i, v]), sx, sy)} fill="none" stroke="var(--fg)" strokeWidth={1} opacity={0.7} />
+      <path d={path(r.map((v, i) => [i, v]), sx, sy)} fill="none" stroke="var(--accent)" strokeWidth={1.6} />
+      {t.map((i) => <circle key={i} cx={sx(i)} cy={sy(s[i])} r={2} fill="var(--accent)" />)}
+    </>
+  );
+}
+
 function ReconArt() {
   const rows = 8;
   const missing = 5;
@@ -184,14 +203,13 @@ function ReconArt() {
 
 function GenericGrid({ kind }: { kind: ArtKind }) {
   if (kind === "classify") {
-    const v = [
-      [0.82, 0.18],
-      [0.31, 0.69],
-    ];
+    const d = JSON.parse(fs.readFileSync(nodePath.join(process.cwd(), "public/data/diabetes.json"), "utf8"));
+    const m: number[][] = d.test[d.best_by_cv_auc].confusion;
+    const v = m.map((r) => r.map((x) => x / Math.max(...m.flat())));
     return (
       <>
         {v.map((r, i) => r.map((x, j) => <rect key={`${i}${j}`} x={130 + j * 72} y={45 + i * 72} width={68} height={68} fill="var(--accent)" opacity={0.1 + x * 0.8} />))}
-        <text x={130} y={210} fontSize={10} className="font-mono" fill="var(--faint)">layout only · results pending</text>
+        <text x={130} y={210} fontSize={10} className="font-mono" fill="var(--faint)">test-set confusion matrix</text>
       </>
     );
   }
@@ -275,6 +293,7 @@ export function Art({ kind, className = "" }: { kind: ArtKind; className?: strin
     kind === "buoyancy" ? <BuoyArt /> :
     kind === "orbit" ? <OrbitArt /> :
     kind === "recon" ? <ReconArt /> :
+    kind === "air" ? <AirArt /> :
     <GenericGrid kind={kind} />;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={`w-full h-auto block ${className}`} aria-hidden>

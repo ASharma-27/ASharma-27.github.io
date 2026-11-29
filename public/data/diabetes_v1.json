@@ -1,0 +1,28 @@
+{
+ "Logistic regression": {
+  "accuracy": 0.7792207792207793,
+  "confusion": [
+   [
+    95,
+    14
+   ],
+   [
+    20,
+    25
+   ]
+  ]
+ },
+ "Gaussian naive Bayes (tuned)": {
+  "accuracy": 0.7402597402597403,
+  "confusion": [
+   [
+    87,
+    22
+   ],
+   [
+    18,
+    27
+   ]
+  ]
+ }
+}

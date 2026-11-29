@@ -5,6 +5,8 @@ import { Page } from "@/components/Layout";
 import { Figure, Note, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
 import { Plot } from "@/components/Plot";
 import ArmSketch from "@/components/ArmSketch";
+import { Art } from "@/components/Art";
+import Lazy3D from "@/components/three/Lazy3D";
 import { bySlug } from "@/content/projects";
 import { site } from "@/content/site";
 
@@ -129,6 +131,13 @@ export default function Biomechanics() {
           references. It is an illustrative model: its geometry is sculpted, not simulated. It is useful for seeing
           attachments and posing the arm, not for computing forces.
         </p>
+        <Figure
+          provenance="Illustrative"
+          wide
+          caption={<>An interactive 3D version of the geometric sketch, built for this page with three.js: bones, and the three triceps heads as separate layers. Same assumed dimensions as Section 02; it is a teaching model, distinct from both the Blender sculpt and OpenSim&apos;s scientifically derived geometry.</>}
+        >
+          <Lazy3D kind="arm" fallback={<div className="max-w-md mx-auto"><Art kind="arm" /></div>} />
+        </Figure>
         <Pending
           title="Add the Blender model"
           items={[

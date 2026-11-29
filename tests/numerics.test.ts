@@ -122,3 +122,17 @@ describe("Trade reconciliation", () => {
     }
   });
 });
+
+import { evaluate, reconstruct, sampleTimes, syntheticPM25 } from "@/lib/num/air";
+describe("Air-quality reconstruction", () => {
+  it("linear reconstruction matches samples and denser sampling catches more peaks", () => {
+    const s = syntheticPM25();
+    const t6 = sampleTimes(29, s.length, "linear");
+    const r6 = reconstruct(s, t6, "linear");
+    for (const t of t6) expect(r6[t]).toBeCloseTo(s[t], 10);
+    const sparse = evaluate(s, reconstruct(s, sampleTimes(15, s.length, "linear"), "linear"), sampleTimes(15, s.length, "linear"));
+    const dense = evaluate(s, reconstruct(s, sampleTimes(85, s.length, "linear"), "linear"), sampleTimes(85, s.length, "linear"));
+    expect(dense.caught).toBeGreaterThanOrEqual(sparse.caught);
+    expect(dense.rmse).toBeLessThan(sparse.rmse);
+  });
+});

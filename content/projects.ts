@@ -19,7 +19,7 @@
 
 export type Status = "completed" | "ongoing" | "extension" | "planned";
 export type Section = "research" | "computational" | "physics" | "community";
-export type Art = "interp" | "covariance" | "arm" | "gp" | "rocket" | "buoyancy" | "recon" | "orbit" | "classify" | "regression" | "vision" | "curriculum" | "tutoring" | "workflow";
+export type Art = "interp" | "covariance" | "arm" | "gp" | "rocket" | "buoyancy" | "recon" | "orbit" | "classify" | "regression" | "vision" | "curriculum" | "tutoring" | "workflow" | "air";
 
 export type Project = {
   slug: string;
@@ -54,6 +54,22 @@ export const projects: Project[] = [
     featured: 1,
     ready: true,
     pending: ["Exact start date of the summer investigation"],
+  },
+  {
+    slug: "air-quality",
+    href: "/research/air-quality/",
+    section: "research",
+    title: "Sampling, Interpolation and Short Pollution Peaks",
+    kicker: "Applied interpolation",
+    summary:
+      "Reconstructing an hourly air-quality series from sparse samples: which choices catch brief pollution episodes, and which miss them.",
+    dates: "2026; reconstructed Nov 2026",
+    role: "Independent test during EE research; rebuilt for this site",
+    status: "completed",
+    statusNote: "later reconstruction",
+    art: "air",
+    ready: true,
+    pending: ["Original hourly data (public/data/air-quality.csv) and its source"],
   },
   {
     slug: "meridian",
@@ -131,7 +147,7 @@ export const projects: Project[] = [
     pending: [
       "Launch video",
       "Build-stage photos, if any",
-      "Motor designation, fin count and any thrust/drag calculations",
+      "Exact motor designation and any thrust/drag calculations",
     ],
   },
   {
@@ -171,11 +187,11 @@ export const projects: Project[] = [
     summary:
       "An educational comparison of classifiers on clinical measurements, evaluated on patients the models never saw. Not a diagnostic tool.",
     dates: "Grade 10 – 11 (2024–26)",
-    role: "Mentorship project",
+    role: "Mentorship project; re-analysed for this site",
     status: "completed",
+    statusNote: "v2 re-analysis 2026",
     art: "classify",
-    ready: false,
-    pending: ["Original notebook and dataset (or the dataset's source)", "Which two models you trained"],
+    ready: true,
   },
   {
     slug: "salary",
@@ -205,6 +221,22 @@ export const projects: Project[] = [
     status: "extension",
     art: "recon",
     ready: true,
+  },
+  {
+    slug: "mri",
+    href: "/projects/mri/",
+    section: "computational",
+    title: "Brain MRI Tumour Classification",
+    kicker: "Computer vision",
+    summary:
+      "Fine-tuning a pretrained ResNet-50 to classify brain MRI slices, and reviewing the original pipeline for the ways it overstated its own accuracy.",
+    dates: "Mentorship project; review 2026",
+    role: "Mentorship project; reviewed and rebuilt for this site",
+    status: "completed",
+    statusNote: "v2 not yet run",
+    art: "vision",
+    ready: true,
+    pending: ["Run analysis/mri/train.py on the dataset and commit public/data/mri.json", "When you built v1 (grade/year)"],
   },
   {
     slug: "vision",

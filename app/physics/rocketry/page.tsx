@@ -3,6 +3,7 @@ import { Page } from "@/components/Layout";
 import { Figure, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
 import { Gallery } from "@/components/Gallery";
 import { Art } from "@/components/Art";
+import Lazy3D from "@/components/three/Lazy3D";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
 import { media } from "@/content/media";
@@ -18,16 +19,17 @@ export default function Rocketry() {
       <Section n="01" title="Background">
         <p>
           After watching a SpaceX booster land upright, I wanted to build something that flew myself. This was an
-          independent project in Grade 11: a single-stage model rocket on a commercial C-class motor. I designed it
+          independent project in Grade 11 (finished by June 2026): a single-stage model rocket on a commercial C-class motor. I designed it
           for height using its mass, the motor&apos;s thrust curve and an estimate of drag, then compared what I expected
           with what it did.
         </p>
         <ul>
+          <li>A cardboard body tube with a white ogive nose cone.</li>
           <li>Balsa fins, sanded thin to save weight.</li>
           <li>A reinforced motor mount, so the exhaust wouldn&apos;t scorch the body tube.</li>
           <li>Recovery handled by the motor&apos;s ejection charge.</li>
         </ul>
-        <Pending title="Confirm build details" items={["Body tube material", "Motor designation (e.g. C6-5)", "Total mass", "Your original calculation"]} />
+        <Pending title="Confirm build details" items={["Motor designation (e.g. C6-5)", "Total mass", "Your original calculation"]} />
       </Section>
 
       <Section n="02" title="Gallery">
@@ -36,8 +38,11 @@ export default function Rocketry() {
         ) : (
           <Pending title="Photos and launch video" items={["Add files to public/images/rocketry/ and public/video/rocketry/", "List them in content/media.ts with dates and captions"]} />
         )}
-        <Figure provenance="Illustrative" caption={<>A generic single-stage rocket outline, used only as this project&apos;s preview image. It is not a drawing of my rocket. An exterior rendering based on photographs of the real rocket will replace it once photos are added.</>}>
-          <div className="max-w-sm mx-auto"><Art kind="rocket" /></div>
+        <Figure
+          provenance="Illustrative"
+          caption={<>Exterior 3D rendering based on the bench photograph above: white ogive nose cone, cardboard body tube, balsa fins and launch lug. Proportions are estimated from the photo, not measured,. For presentation only; not an engineering drawing.</>}
+        >
+          <Lazy3D kind="rocket" fallback={<div className="max-w-sm mx-auto"><Art kind="rocket" /></div>} />
         </Figure>
       </Section>
 
