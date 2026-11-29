@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Figure, Note, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Figure, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { bySlug } from "@/content/projects";
 import { site } from "@/content/site";
@@ -81,25 +82,22 @@ export default function Diabetes() {
 
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <Note label="Not medical advice">
-          An educational exercise in model evaluation on a public research dataset. It is not a diagnostic tool and
-          should not be used to make any health decision.
-        </Note>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Question">
         <p>
           Given a handful of routine measurements (glucose, BMI, insulin, age and others), how well can a simple model
-          identify diabetes in people it has never seen, and what does &ldquo;how well&rdquo; actually mean?
+          identify diabetes in people it has never seen, and what does &ldquo;how well&rdquo; actually mean? This is an
+          exercise in model evaluation, not a diagnostic tool.
         </p>
       </Section>
 
       <Section n="02" title="Data">
         <p>
-          The Pima Indians Diabetes Database [1]: {v2.eda.n} women of Pima heritage aged 21 and over, eight clinical
+          The Pima Indians Diabetes Database (Smith et al., 1988): {v2.eda.n} women of Pima heritage aged 21 and over, eight clinical
           measurements each, and a diagnosis recorded within five years. {pct(v2.eda.positive_rate)} are positive, so
-          a model that always says &ldquo;no&rdquo; is already {pct(1 - v2.eda.positive_rate)} accurate.
+          a model that always says &ldquo;no&rdquo; is already {pct(1 - v2.eda.positive_rate)} accurate. It is one
+          population, recorded decades ago, so the results say little about anyone else.
         </p>
         <p>
           Several columns use 0 where a value is missing, which is physically impossible for glucose or BMI. Count of
@@ -112,6 +110,7 @@ export default function Diabetes() {
           ))}{" "}
           Insulin is missing for nearly half the rows.
         </p>
+        <Code file="analysis/diabetes/diabetes.py" region="missing" caption="Zeros that can't be real measurements become missing values." />
       </Section>
 
       <Section n="03" title="Version 1 (original)">
@@ -148,6 +147,13 @@ export default function Diabetes() {
           <li>Metrics that respect the imbalance: ROC AUC, balanced accuracy, sensitivity and specificity.</li>
           <li>A bug fixed: v1 printed the logistic regression&apos;s report under the naive Bayes heading.</li>
         </ul>
+        <p>
+          Imputation and scaling live inside a scikit-learn pipeline, so in cross-validation they are re-fitted on each
+          training fold and never see the fold they are scored on. Median imputation is still crude for insulin, where
+          the fact that a value is missing may itself carry information.
+        </p>
+        <Code file="analysis/diabetes/diabetes.py" region="pipeline" caption="Every model is a pipeline: select features, impute, scale, fit." />
+        <Code file="analysis/diabetes/diabetes.py" region="cv" caption="Model selection by repeated stratified cross-validation, on the training set only." />
 
         <h3 className="font-serif text-lg mt-10 mb-3">Cross-validation (training set)</h3>
         <div className="overflow-x-auto">
@@ -238,6 +244,10 @@ export default function Diabetes() {
           the problem is where the line is drawn. Lowering the threshold would catch more cases at the cost of more
           false alarms. That trade-off is a decision about consequences, not something the data settles.
         </p>
+        <p>
+          One train/test split gives one test estimate: with {v2.n_test} test cases, each metric is uncertain by several
+          percentage points. Tuning the decision threshold and checking calibration would be the next steps.
+        </p>
       </Section>
 
       <Section n="05" title="What the model uses">
@@ -258,29 +268,11 @@ export default function Diabetes() {
         </Figure>
       </Section>
 
-      <Section n="06" title="Limitations">
-        <ul>
-          <li>768 people from one population, recorded decades ago. The results say little about anyone else.</li>
-          <li>Median imputation of insulin, missing for almost half the rows, is crude; the missingness itself may carry information.</li>
-          <li>One train/test split gives one test estimate. With {v2.n_test} test cases, the uncertainty on each metric is several percentage points.</li>
-          <li>No threshold tuning or calibration analysis yet. Both would be the next steps.</li>
-        </ul>
-      </Section>
-
-      <Section n="07" title="Code">
-        <ul>
-          <li><a className="link" href={`${repo}/original/ml_diabetes_project.py`}>Version 1</a> (original notebook export, unchanged)</li>
-          <li><a className="link" href={`${repo}/diabetes.py`}>Version 2</a>, with <a className="link" href={`${repo}/reproduce_v1.py`}>a script that reproduces v1&apos;s numbers</a></li>
-        </ul>
-        <div className="mt-6">
-          <References
-            items={[
-              <>J. W. Smith, J. E. Everhart, W. C. Dickson, W. C. Knowler and R. S. Johannes, &ldquo;Using the ADAP learning algorithm to forecast the onset of diabetes mellitus,&rdquo; <em>Proceedings of the Annual Symposium on Computer Application in Medical Care</em>, 261–265, 1988.</>,
-              <>T. Fawcett, &ldquo;An introduction to ROC analysis,&rdquo; <em>Pattern Recognition Letters</em> 27(8), 861–874, 2006.</>,
-            ]}
-          />
-        </div>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Source: <a className="link" href={`${repo}/original/ml_diabetes_project.py`}>version 1</a> (original notebook,
+        unchanged), <a className="link" href={`${repo}/diabetes.py`}>version 2</a>, and{" "}
+        <a className="link" href={`${repo}/reproduce_v1.py`}>a script that reproduces v1&apos;s numbers</a>.
+      </p>
     </Page>
   );
 }

@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Figure, Note, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Figure, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
@@ -72,9 +73,9 @@ export default function Salary() {
 
       <Section n="02" title="Data">
         <p>
-          CPS1985 [1, 2]: {d.n} workers from the May 1985 US Current Population Survey, with hourly wage, years of
+          CPS1985 (Berndt, 1991; distributed in the R package AER): {d.n} workers from the May 1985 US Current Population Survey, with hourly wage, years of
           education, years of potential experience, and demographic and job characteristics. It is old, small and
-          American, chosen because it is public, well documented and a standard teaching dataset for exactly this
+          American (one month, forty years ago), chosen because it is public, well documented and a standard teaching dataset for exactly this
           model.
         </p>
         <p>
@@ -102,7 +103,7 @@ export default function Salary() {
       </Section>
 
       <Section n="03" title="Model">
-        <p>The standard model of log wages (Mincer, [3]) is</p>
+        <p>The standard model of log wages (Mincer, 1974) is</p>
         <Tex block>{"\\log(\\text{wage}) = \\beta_0 + \\beta_1\\,\\text{educ} + \\beta_2\\,\\text{exper} + \\beta_3\\,\\text{exper}^2 + \\varepsilon ."}</Tex>
         <p>
           Logs make <Tex>{"\\beta_1"}</Tex> a proportional effect: <Tex>{"e^{\\beta_1}-1"}</Tex> is the percentage
@@ -110,6 +111,7 @@ export default function Salary() {
           with experience and then level off. I fit three nested models by least squares, with heteroscedasticity-robust
           (HC3) standard errors.
         </p>
+        <Code file="analysis/salary/salary.py" region="models" caption="The three nested models as statsmodels formulas, with robust standard errors." />
         <div className="overflow-x-auto mt-6">
           <table className="min-w-[600px] w-full text-sm">
             <thead>
@@ -150,6 +152,12 @@ export default function Salary() {
           longer have had fewer years to accumulate experience. M1 credits some of that lost experience to education,
           biasing its coefficient down. M2 compares people with the same experience, which removes that confusion. It is
           the &ldquo;extra axis&rdquo; on the spreadsheet graph, written as algebra.
+        </p>
+        <p>
+          None of this is a causal effect. People who stay in school longer also differ in ability, family background
+          and opportunities, so <Tex>{"\\beta_1"}</Tex> describes how wages differ between groups, not what an extra
+          year of school would do for any one person. Potential experience also overstates real experience for anyone
+          who spent time out of work.
         </p>
         <Figure
           provenance="Computed"
@@ -202,6 +210,7 @@ export default function Salary() {
           R² always rises when terms are added, so it can&apos;t tell you whether a richer model generalises. 10-fold
           cross-validation (repeated 20 times) measures error on held-out workers instead:
         </p>
+        <Code file="analysis/salary/salary.py" region="cv" caption="Each model is refitted on nine tenths of the workers and scored on the tenth it didn't see." />
         <div className="overflow-x-auto">
           <table className="min-w-[420px] text-sm font-mono">
             <thead>
@@ -226,34 +235,10 @@ export default function Salary() {
         </p>
       </Section>
 
-      <Section n="07" title="What this does not show">
-        <ul>
-          <li>
-            <strong>Not a causal effect.</strong> People who get more education differ in ability, family background and
-            opportunities. β₁ describes how wages differ between groups, not what an extra year of school would do for
-            any one person.
-          </li>
-          <li>The M3 coefficients on gender, union and sector are associations in 1985 US data, adjusted only for the variables in the model.</li>
-          <li>Potential experience overstates actual experience for anyone who spent time out of work.</li>
-          <li>534 workers, one country, one month, forty years ago.</li>
-        </ul>
-      </Section>
-
-      <Section n="08" title="Code and references">
-        <p>
-          <a className="link" href={`${repo}/salary.py`}>analysis/salary/salary.py</a> (Python, statsmodels) writes the
-          results this page reads.
-        </p>
-        <div className="mt-6">
-          <References
-            items={[
-              <>E. R. Berndt, <em>The Practice of Econometrics: Classic and Contemporary</em>, Addison-Wesley, 1991.</>,
-              <>C. Kleiber and A. Zeileis, <em>Applied Econometrics with R</em>, Springer, 2008 (AER package, CPS1985).</>,
-              <>J. Mincer, <em>Schooling, Experience, and Earnings</em>, NBER, 1974.</>,
-            ]}
-          />
-        </div>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Full source: <a className="link" href={`${repo}/salary.py`}>analysis/salary/salary.py</a> (Python,
+        statsmodels), which writes the results this page reads.
+      </p>
     </Page>
   );
 }

@@ -30,7 +30,7 @@ appear on the live site.
 
 | File | Page |
 |---|---|
-| `public/data/opensim/arm26_muscle_lengths.csv` (from `tools/opensim/triceps_lengths.py`) | Biomechanics |
+| `public/data/opensim_arm26.json`, `public/models/arm26/meshes.json` (from `tools/opensim/arm26_analysis.py`) | Biomechanics |
 | `public/data/buoyancy.csv` (`temperature_C,buoyant_force_N,force_uncertainty_N`) | Buoyancy |
 | `public/data/air-quality.csv` (single column `pm25`, hourly) | Air quality |
 | `public/data/mri.json` (from `analysis/mri/train.py`) | Brain MRI |

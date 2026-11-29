@@ -31,6 +31,7 @@ export function posteriorGrid(obs: Pt[], ys: number[], kern: Kernel, G: number) 
     return { mean, sd };
   }
 
+  // region: posterior
   const K = obs.map((a, i) => obs.map((b, j) => k(a, b, kern) + (i === j ? kern.noise : 0)));
   const L = cholesky(K);
   const alpha = backSubT(L, forwardSub(L, ys.map((y) => y - mu0)));
@@ -49,6 +50,7 @@ export function posteriorGrid(obs: Pt[], ys: number[], kern: Kernel, G: number) 
       sd[idx] = Math.sqrt(Math.max(kern.variance - vv, 0));
     }
   }
+  // endregion: posterior
   return { mean, sd };
 }
 

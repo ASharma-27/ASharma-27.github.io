@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Figure, Note, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Figure, Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
@@ -68,25 +69,44 @@ export default function Vision() {
         </p>
         <p>
           This project compares three representations on the same data: raw pixels, principal components
-          (&ldquo;eigenfaces&rdquo; [1]) and a discriminant projection (&ldquo;fisherfaces&rdquo; [2]). They are
+          (&ldquo;eigenfaces&rdquo;, Turk and Pentland, 1991) and a discriminant projection (&ldquo;fisherfaces&rdquo;, Belhumeur et al., 1997). They are
           classical linear methods, chosen because every step can be written down and inspected, unlike a deep network.
+          It is a study of representations on a small research dataset, not a surveillance or security tool.
         </p>
       </Section>
 
       <Section n="02" title="Data">
         <p>
-          The Olivetti / AT&amp;T faces [3]: 400 greyscale images, 64 × 64 pixels, ten of each of 40 people,
+          The Olivetti / AT&amp;T faces (Samaria and Harter, 1994): 400 greyscale images, 64 × 64 pixels, ten of each of 40 people,
           photographed at AT&amp;T Laboratories Cambridge in 1992–94 and distributed for research and teaching. It is
-          small, old and not diverse, which limits what any result here can say about faces in general.
+          small, old, photographed under controlled conditions and not diverse. Real photographs vary far more, and the
+          dataset can say nothing about how error rates differ between groups of people, one of the central problems
+          with deployed face recognition.
         </p>
         <p>
           No individual photograph is shown on this page. The only images are averages over the whole dataset.
         </p>
       </Section>
 
+      <Section n="03" title="Method">
+        <p>
+          A single split gives a noisy accuracy, so the script repeats the experiment on random splits: each time, 7
+          photos of each person are used for fitting and the other 3 are held out. Principal components are fitted on
+          the training photos only, and a held-out photo is labelled with the identity of its nearest training photo in
+          the first <Tex>k</Tex> components:
+        </p>
+        <Code file="analysis/vision/eigenfaces.py" region="eigenfaces" caption="Eigenfaces: project onto the leading principal components, then nearest neighbour, for every k." />
+        <p>
+          Fisherfaces add a second projection that maximises the spread between people relative to the spread within
+          each person. With fewer photos than pixels the within-person scatter matrix is singular, so PCA first
+          reduces the dimension:
+        </p>
+        <Code file="analysis/vision/eigenfaces.py" region="fisherfaces" caption="Fisherfaces: PCA to n − c dimensions, then linear discriminant analysis to c − 1." />
+      </Section>
+
       {d ? (
         <>
-          <Section n="03" title="Distance in pixel space">
+          <Section n="04" title="Distance in pixel space">
             <p>
               Treat each image as a vector <Tex>{"x \\in \\mathbb{R}^{4096}"}</Tex> and measure Euclidean distance. For{" "}
               <strong>{pct(d.pixel_distance.nearest_is_other_person_share)}</strong> of images, the closest other image
@@ -115,7 +135,7 @@ export default function Vision() {
             </Figure>
           </Section>
 
-          <Section n="04" title="Eigenfaces">
+          <Section n="05" title="Eigenfaces">
             <p>
               Principal component analysis finds the orthogonal directions along which the images vary most. Writing
               each face as the mean face plus a weighted sum of the first <Tex>k</Tex> components,
@@ -123,7 +143,7 @@ export default function Vision() {
             <Tex block>{"x \\approx \\bar{x} + \\sum_{j=1}^{k} z_j\\, u_j, \\qquad z_j = u_j^{\\top}(x-\\bar{x}),"}</Tex>
             <p>
               turns 4096 numbers into <Tex>k</Tex>. Here {d.components_for_95pct} components keep 95% of the variance.
-              In face images the first few components often capture lighting and pose rather than identity [2], so the
+              In face images the first few components often capture lighting and pose rather than identity (Belhumeur et al., 1997), so the
               directions that vary most are not necessarily the ones that tell people apart.
             </p>
             <Figure
@@ -149,7 +169,7 @@ export default function Vision() {
             </Figure>
           </Section>
 
-          <Section n="05" title="Recognition">
+          <Section n="06" title="Recognition">
             <p>
               For each of {d.splits} random splits, {d.train_per_person} images of each person are used for fitting and
               the other {d.test_per_person} are held out. A held-out image is labelled with the identity of its nearest
@@ -211,10 +231,15 @@ export default function Vision() {
               problem in one line: <Tex>{"\\max_W \\frac{|W^{\\top} S_B W|}{|W^{\\top} S_W W|}"}</Tex>, between-person
               spread over within-person spread.
             </p>
+            <p>
+              Every test photo is of someone seen in training. Recognising people never seen before is a harder problem
+              and needs a different evaluation. Modern systems learn their representation with deep networks trained on
+              millions of images, but the idea is the same: a space where distance means identity.
+            </p>
           </Section>
         </>
       ) : (
-        <Section n="03" title="Results">
+        <Section n="04" title="Results">
           <p>
             The analysis script is written and tested, but the dataset couldn&apos;t be downloaded where this site was
             built, so it hasn&apos;t been run on the real images yet. No numbers are shown until it has been.
@@ -230,30 +255,10 @@ export default function Vision() {
         </Section>
       )}
 
-      <Section n={d ? "06" : "04"} title="What this does not show">
-        <ul>
-          <li>40 people photographed under controlled conditions. Real photographs vary far more, and linear methods break down quickly outside a lab.</li>
-          <li>Every test image is of someone seen in training. Recognising people never seen before needs a different evaluation.</li>
-          <li>The dataset is too small and too homogeneous to say anything about how error rates differ between groups of people, which is one of the central problems with deployed face recognition.</li>
-          <li>Modern systems learn their representation with deep networks trained on millions of images. The idea is the same: a space where distance means identity.</li>
-        </ul>
-      </Section>
-
-      <Section n={d ? "07" : "05"} title="Code and references">
-        <p>
-          <a className="link" href={`${repo}/eigenfaces.py`}>analysis/vision/eigenfaces.py</a> (Python, scikit-learn)
-          writes the results this page reads.
-        </p>
-        <div className="mt-6">
-          <References
-            items={[
-              <>M. Turk and A. Pentland, &ldquo;Eigenfaces for recognition,&rdquo; <em>Journal of Cognitive Neuroscience</em> 3(1), 71–86, 1991.</>,
-              <>P. N. Belhumeur, J. P. Hespanha and D. J. Kriegman, &ldquo;Eigenfaces vs. Fisherfaces: recognition using class specific linear projection,&rdquo; <em>IEEE TPAMI</em> 19(7), 711–720, 1997.</>,
-              <>F. Samaria and A. Harter, &ldquo;Parameterisation of a stochastic model for human face identification,&rdquo; <em>Proc. IEEE Workshop on Applications of Computer Vision</em>, 1994.</>,
-            ]}
-          />
-        </div>
-      </Section>
+      <p className="text-sm text-faint mt-10">
+        Full source: <a className="link" href={`${repo}/eigenfaces.py`}>analysis/vision/eigenfaces.py</a> (Python,
+        scikit-learn), which writes the results this page reads.
+      </p>
     </Page>
   );
 }

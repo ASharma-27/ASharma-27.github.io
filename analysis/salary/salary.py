@@ -26,12 +26,14 @@ df["lwage"] = np.log(df["wage"])
 # Potential experience in this dataset is defined as age - education - 6.
 exp_identity = float(np.mean(df["experience"] == df["age"] - df["education"] - 6))
 
+# region: models
 models = {
     "M1": "lwage ~ education",
     "M2": "lwage ~ education + experience + I(experience**2)",
     "M3": "lwage ~ education + experience + I(experience**2) + C(gender) + C(union) + C(sector) + C(married)",
 }
 fits = {k: smf.ols(f, df).fit(cov_type="HC3") for k, f in models.items()}
+# endregion: models
 
 
 def coef(fit, name):
@@ -40,6 +42,7 @@ def coef(fit, name):
 
 
 # Out-of-sample: 10-fold CV RMSE on log wage, repeated 20 times
+# region: cv
 def cv_rmse(formula, reps=20):
     out = []
     for r in range(reps):
@@ -49,6 +52,7 @@ def cv_rmse(formula, reps=20):
             errs.append(((df.iloc[te]["lwage"] - m.predict(df.iloc[te])) ** 2).to_numpy())
         out.append(float(np.sqrt(np.concatenate(errs).mean())))
     return [float(np.mean(out)), float(np.std(out))]
+# endregion: cv
 
 cv = {"baseline": cv_rmse("lwage ~ 1"), **{k: cv_rmse(f) for k, f in models.items()}}
 

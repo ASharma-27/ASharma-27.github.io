@@ -54,6 +54,7 @@ export function syntheticDay(seed: number, n = 14) {
 
 export const total = (xs: Trade[]) => xs.reduce((a, t) => a + t.qty, 0);
 
+// region: reconcile
 export function reconcile(A: Trade[], B: Trade[]) {
   const group = (xs: Trade[]) => {
     const m = new Map<string, Trade[]>();
@@ -89,3 +90,4 @@ export function reconcile(A: Trade[], B: Trade[]) {
   for (const [id, tb] of gB) if (!gA.has(id)) issues.push({ kind: "missing", id, from: "A", qty: tb[0].qty });
   return { matched, issues, totalA: total(A), totalB: total(B) };
 }
+// endregion: reconcile

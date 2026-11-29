@@ -33,6 +33,8 @@ export type Project = {
   status: Status;
   statusNote?: string;
   art: Art;
+  /** Optional photo for the project card, used instead of the computed artwork. */
+  image?: string;
   featured?: number;
   ready: boolean;
   pending?: string[];
@@ -103,15 +105,13 @@ export const projects: Project[] = [
     dates: "Training since Grade 9; modelling 2025–26",
     role: "Independent project",
     status: "ongoing",
-    statusNote: "OpenSim results pending",
     art: "arm",
+    image: "/images/biomechanics/card.jpg",
     featured: 3,
     ready: true,
     pending: [
       "Your Blender file (.blend) or renders of the arm model",
-      "Arm measurements used to scale it (only if you're happy to publish them)",
-      "Any OpenSim screenshots or files you already made",
-      "Run tools/opensim/triceps_lengths.py and commit the CSV it writes",
+      "Arm measurements, if you want the OpenSim model scaled to your arm (only if you're happy to publish them)",
     ],
   },
   {
@@ -137,11 +137,12 @@ export const projects: Project[] = [
     title: "Independent Model Rocketry",
     kicker: "Experimental physics",
     summary:
-      "Designing, building and launching a single-stage model rocket, and comparing what the physics predicted with what it did.",
+      "Designing, building and launching a single-stage model rocket: the airframe, the motor, and the physics that decides how it flies.",
     dates: "Grade 11 (2025–26)",
     role: "Independent project",
     status: "completed",
     art: "rocket",
+    image: "/images/rocketry/card.jpg",
     featured: 5,
     ready: true,
     pending: [

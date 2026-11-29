@@ -10,7 +10,7 @@ export type Media =
 
 export const media: Record<string, Media[]> = {
   rocketry: [
-    { type: "image", src: "/images/rocketry/rocket-bench.jpg", alt: "Finished model rocket standing on a school lab bench: white nose cone, cardboard body tube, balsa fins", caption: "The finished rocket before launch.", date: "June 2026" },
+    { type: "image", src: "/images/rocketry/rocket-bench.jpg", alt: "Finished model rocket standing on a lab bench: white ogive nose cone, airframe and four balsa fins", caption: "The finished rocket before launch.", date: "June 2026" },
     { type: "image", src: "/images/rocketry/launch-field-2.jpg", alt: "Open grass field used as the launch site", caption: "Launch site: an open field with a wide clear area for recovery." },
     { type: "image", src: "/images/rocketry/launch-field-3.jpg", alt: "Wide view of the launch field under clear sky", caption: "Preparing for launch." },
     { type: "image", src: "/images/rocketry/launch-field-1.jpg", alt: "Person standing in the launch field", caption: "Recovery." },

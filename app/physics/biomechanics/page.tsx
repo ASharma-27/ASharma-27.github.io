@@ -2,10 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Figure, Note, Pending, ProjectHeader, References, Section } from "@/components/Blocks";
+import { Figure, Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
-import ArmSketch from "@/components/ArmSketch";
-import { Art } from "@/components/Art";
 import Lazy3D from "@/components/three/Lazy3D";
 import { bySlug } from "@/content/projects";
 import { site } from "@/content/site";
@@ -13,33 +12,38 @@ import { site } from "@/content/site";
 const p = bySlug("biomechanics");
 export const metadata: Metadata = { title: "Computational anatomy", description: p.summary };
 
-/** Reads OpenSim output if it has been committed; otherwise returns null. */
-function loadOpenSim() {
-  const f = path.join(process.cwd(), "public/data/opensim/arm26_muscle_lengths.csv");
-  if (!fs.existsSync(f)) return null;
-  const [head, ...rows] = fs.readFileSync(f, "utf8").trim().split(/\r?\n/);
-  const cols = head.split(",");
-  const data = rows.map((r) => r.split(",").map(Number));
-  const ci = (n: string) => cols.indexOf(n);
-  const elbows = Array.from(new Set(data.map((r) => r[ci("elbow_flex_deg")])));
-  const e90 = elbows.reduce((a, b) => (Math.abs(b - 90) < Math.abs(a - 90) ? b : a), elbows[0]);
-  const at = data.filter((r) => r[ci("elbow_flex_deg")] === e90);
-  const series = (m: string) => at.map((r) => [r[ci("shoulder_elev_deg")], r[ci(`${m}_length_m`)] * 100] as [number, number]);
-  return { e90, long: series("TRIlong"), lat: series("TRIlat"), med: series("TRImed") };
-}
+type M = { mtu: number; fiber_norm: number; ma_elbow: number; ma_shoulder: number };
+type Row = Record<string, M> & { elbow?: number; shoulder?: number };
+type D = {
+  model: string;
+  elbow_sweeps: Record<string, Row[]>;
+  shoulder_sweep: Row[];
+  params: Record<string, { optimal_fiber_length: number }>;
+};
+
+const COLORS = { TRIlong: "var(--accent)", TRIlat: "#e07a3f", TRImed: "#c9a227" };
 
 export default function Biomechanics() {
-  const os = loadOpenSim();
+  const d: D = JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/data/opensim_arm26.json"), "utf8"));
   const repo = `${site.links.github}/ASharma-27.github.io/blob/main`;
-  const all = os ? [...os.long, ...os.lat, ...os.med].map(([, v]) => v) : [];
+  const sweep = (sd: string, m: string) => d.elbow_sweeps[sd].map((r) => [r.elbow!, (r[m] as M).fiber_norm] as [number, number]);
+  const sh = d.shoulder_sweep;
+  const longSh = sh.map((r) => [r.shoulder!, (r.TRIlong as M).fiber_norm] as [number, number]);
+  const peak = sh.reduce((a, r) => ((r.TRIlong as M).mtu > (a.TRIlong as M).mtu ? r : a), sh[0]);
+  const at = (sd: string, ed: number, m: string) => (d.elbow_sweeps[sd].find((r) => r.elbow === ed)![m] as M).fiber_norm;
+  const shAt = (sd: number) => sh.find((r) => r.shoulder === sd)!.TRIlong as M;
+  const maSign = sh.find((r) => (r.TRIlong as M).ma_shoulder > 0)!.shoulder!;
+  const table: [string, number, number][] = [
+    ["Pushdown (arm at side)", 0, 90],
+    ["Arm forward (90°)", 90, 90],
+    [`Long head's peak (${peak.shoulder}°)`, peak.shoulder!, 90],
+    ["Overhead extension (180°)", 180, 90],
+  ];
+  const lenAt = (sd: number, m: string) => (sh.find((r) => r.shoulder === sd)![m] as M).fiber_norm;
+
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <p className="mt-6 text-sm text-muted max-w-[68ch]">
-          An educational biomechanics project. It is not medical advice, and it is not a clinically validated or
-          personalised training model.
-        </p>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Motivation">
         <p>
@@ -48,143 +52,181 @@ export default function Biomechanics() {
           why the same muscle seems to respond differently to exercises that look almost identical.
         </p>
         <p>
-          The triceps is a good test case. It has three heads with a shared tendon at the elbow, but only one of them,
-          the long head, also crosses the shoulder. That anatomical fact has a geometric consequence that can be
-          modelled.
+          The triceps is a good test case. Its three heads share a tendon at the elbow, but only the long head also
+          crosses the shoulder: it starts on the scapula, the lateral and medial heads on the humerus. So shoulder
+          position should change the long head&apos;s length and leave the other two alone. How much, and where is it
+          longest?
         </p>
       </Section>
 
-      <Section n="02" title="Joint position and muscle length">
+      <Section n="02" title="The model">
         <p>
-          A muscle&apos;s length is set by the positions of its two attachments, and so by every joint it crosses. The
-          lateral and medial heads start on the humerus. Only the elbow changes their length. The long head starts on
-          the scapula, below the shoulder joint, so raising the arm overhead stretches it further for the same elbow
-          angle. Pushdowns with the arm at the side train it at a shorter length; overhead extensions train it
-          lengthened.
+          I answer that with OpenSim {d.model.replace(/^.*OpenSim (\d+\.\d+).*$/, "$1")}, the open-source musculoskeletal
+          simulator from Stanford (Delp et al., 2007; Seth et al., 2018), and its published Arm26 model, derived from
+          the upper-extremity model of Holzbaur, Murray and Delp (2005). Arm26 has two joints (shoulder flexion and
+          elbow flexion), the model&apos;s own bone geometry, and six Hill-type muscles: the three triceps heads,
+          both heads of biceps, and brachialis. Each muscle&apos;s path wraps around the bones, so its length and
+          moment arm at any pose come from the anatomy, not from a sketch.
         </p>
         <Figure
-          provenance="Illustrative"
+          provenance="Computed"
           wide
           caption={
             <>
-              A deliberately simple geometric sketch to build intuition: straight-line paths between assumed attachment
-              points, plus a fixed wrap around the elbow. The dimensions are round numbers, not measurements, and this is{" "}
-              <strong>not</strong> an OpenSim result. It shows the qualitative point only: raising the shoulder
-              lengthens the long head, and leaves the other two heads unchanged.
+              The Arm26 model in your browser. Bones are OpenSim&apos;s meshes; for each pose, bone positions and muscle
+              paths were computed by OpenSim. Select a muscle to see its fibre length relative to its optimal length at
+              that pose.
             </>
           }
         >
-          <ArmSketch />
-        </Figure>
-      </Section>
-
-      <Section n="03" title="Musculoskeletal model (OpenSim)">
-        <p>
-          For real numbers, I use OpenSim, open-source software for musculoskeletal simulation [1, 2], with the
-          published Arm26 model. Arm26 is a planar shoulder–elbow model with three triceps heads and three elbow
-          flexors, derived from the upper-extremity model of Holzbaur, Murray and Delp [3]. It is a{" "}
-          <strong>reference model</strong> of a generic adult, not of my arm.
-        </p>
-        {os ? (
-          <Figure
-            provenance="Computed"
-            caption={
-              <>
-                Triceps muscle–tendon length against shoulder elevation in the Arm26 reference model, elbow at{" "}
-                {os.e90}°. Computed with OpenSim by{" "}
-                <a className="link" href={`${repo}/tools/opensim/triceps_lengths.py`}>tools/opensim/triceps_lengths.py</a>.
-              </>
+          <Lazy3D
+            kind="opensim"
+            fallback={
+              // eslint-disable-next-line @next/next/no-img-element
+              <picture>
+                <source srcSet="/images/biomechanics/opensim-arm26-dark.png" media="(prefers-color-scheme: dark)" />
+                <img src="/images/biomechanics/opensim-arm26-light.png" alt="OpenSim Arm26 model: shoulder girdle, humerus, forearm and hand bones with the three triceps heads" className="w-full h-auto rounded-[3px]" />
+              </picture>
             }
-          >
-            <Plot
-              ariaLabel="OpenSim triceps lengths"
-              x={[Math.min(...os.long.map((d) => d[0])), Math.max(...os.long.map((d) => d[0]))]}
-              y={[Math.min(...all) * 0.98, Math.max(...all) * 1.02]}
-              xLabel="shoulder elevation (°)"
-              yLabel="length (cm)"
-              series={[
-                { points: os.long, color: "var(--accent)", width: 2, label: "TRIlong" },
-                { points: os.lat, color: "var(--plot-3)", label: "TRIlat" },
-                { points: os.med, color: "var(--faint)", label: "TRImed" },
-              ]}
-            />
-          </Figure>
-        ) : (
-          <Pending title="OpenSim results not yet generated">
-            OpenSim could not be run where this site was built, so no model output is shown. The workflow is ready:{" "}
-            <code>tools/opensim/triceps_lengths.py</code> writes <code>public/data/opensim/arm26_muscle_lengths.csv</code>.
-            This page plots it automatically once the file is committed. Model screenshots go in{" "}
-            <code>public/images/biomechanics/</code>.
-          </Pending>
-        )}
+          />
+        </Figure>
         <p>
-          What a model like this can study: muscle–tendon length and moment arm at any joint angle, and how they change
-          across an exercise&apos;s range of motion. What it cannot tell you: how much a muscle will grow, which depends on
-          load, effort, recovery and the individual.
+          It is a reference model of a generic adult, not of my arm: scaling it to my own segment lengths is the next
+          step. For every pose the script sets the joint angles, activates each muscle fully, and solves for the fibre
+          length at which the muscle and tendon forces balance:
         </p>
+        <Code file="tools/opensim/arm26_analysis.py" region="measure" caption="OpenSim API calls behind every number on this page." />
       </Section>
 
-      <Section n="04" title="Blender model">
+      <Section n="03" title="Results">
+        <Figure
+          provenance="Computed"
+          caption={
+            <>
+              Fibre length relative to optimal (1.0 = the length of maximum force) against elbow flexion. The long head
+              is drawn at three shoulder angles; the lateral and medial heads give the same curve at every shoulder angle,
+              because they don&apos;t cross the shoulder.
+            </>
+          }
+        >
+          <Plot
+            ariaLabel="Normalised fibre length against elbow flexion"
+            x={[0, 130]}
+            y={[0.4, 2.4]}
+            xTicks={[0, 30, 60, 90, 120]}
+            yTicks={[0.5, 1, 1.5, 2]}
+            xLabel="elbow flexion (°)"
+            yLabel="fibre length / optimal"
+            hlines={[{ y: 1 }]}
+            series={[
+              { points: sweep("0", "TRIlong"), color: COLORS.TRIlong, width: 1.4, dash: "5 4", label: "long head, shoulder 0°" },
+              { points: sweep("90", "TRIlong"), color: COLORS.TRIlong, width: 2.4, label: "long head, shoulder 90°" },
+              { points: sweep("180", "TRIlong"), color: COLORS.TRIlong, width: 1.4, dash: "1 3", label: "long head, shoulder 180°" },
+              { points: sweep("0", "TRIlat"), color: COLORS.TRIlat, width: 2, label: "lateral head (any shoulder angle)" },
+              { points: sweep("0", "TRImed"), color: COLORS.TRImed, width: 2, label: "medial head (any shoulder angle)" },
+            ]}
+          />
+        </Figure>
         <p>
-          Before OpenSim, I built a 3-D model of my own arm in Blender. I scaled the scapula, humerus and forearm bones
-          to measurements of my arm, then sculpted the three triceps heads onto their attachment regions using anatomy
-          references. It is an illustrative model: its geometry is sculpted, not simulated. It is useful for seeing
-          attachments and posing the arm, not for computing forces.
+          Bending the elbow stretches all three heads. Raising the arm stretches only the long head: at 90° of elbow
+          flexion its fibres go from {at("0", 90, "TRIlong").toFixed(2)} of optimal with the arm at the side to{" "}
+          {at("90", 90, "TRIlong").toFixed(2)} with the arm raised forward, while the lateral head stays at{" "}
+          {at("0", 90, "TRIlat").toFixed(2)} throughout.
         </p>
         <Figure
-          provenance="Illustrative"
-          wide
-          caption={<>An interactive 3D version of the geometric sketch, built for this page with three.js: bones, and the three triceps heads as separate layers. Same assumed dimensions as Section 02; it is a teaching model, distinct from both the Blender sculpt and OpenSim&apos;s scientifically derived geometry.</>}
+          provenance="Computed"
+          caption={
+            <>
+              Long head against shoulder flexion, elbow at 90°. Its length peaks near {peak.shoulder}° and falls again
+              towards full overhead, where its shoulder moment arm changes sign (from about {maSign}°).
+            </>
+          }
         >
-          <Lazy3D kind="arm" fallback={<div className="max-w-md mx-auto"><Art kind="arm" /></div>} />
+          <Plot
+            ariaLabel="Long head against shoulder flexion"
+            x={[-30, 180]}
+            y={[1, 1.8]}
+            xTicks={[-30, 0, 30, 60, 90, 120, 150, 180]}
+            yTicks={[1, 1.2, 1.4, 1.6, 1.8]}
+            xLabel="shoulder flexion (°)"
+            yLabel="fibre length / optimal"
+            legend={false}
+            series={[{ points: longSh, color: COLORS.TRIlong, width: 2.4, dots: false }]}
+          />
         </Figure>
-        <Pending
-          title="Add the Blender model"
-          items={[
-            "Export renders (front, side, overhead pose) to public/images/biomechanics/",
-            "Optionally export a decimated .glb (under ~5 MB) for an interactive viewer with layer toggles",
-            "Keep it labelled as a sculpted illustration, separate from OpenSim output",
-          ]}
-        />
+        <div className="overflow-x-auto">
+          <table className="min-w-[520px] w-full text-sm">
+            <thead>
+              <tr className="text-faint text-left font-mono text-[0.72rem] uppercase tracking-[0.08em]">
+                <th className="font-normal py-2">position (elbow 90°)</th>
+                <th className="font-normal py-2 text-right">long head</th>
+                <th className="font-normal py-2 text-right">lateral head</th>
+                <th className="font-normal py-2 text-right">medial head</th>
+              </tr>
+            </thead>
+            <tbody className="font-mono">
+              {table.map(([name, sd]) => (
+                <tr key={name} className="border-t border-line">
+                  <td className="py-2 font-sans text-muted">{name}</td>
+                  <td className="py-2 text-right">{lenAt(sd, "TRIlong").toFixed(2)}</td>
+                  <td className="py-2 text-right">{lenAt(sd, "TRIlat").toFixed(2)}</td>
+                  <td className="py-2 text-right">{lenAt(sd, "TRImed").toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-5">
+          The surprise is the last row. I expected the long head to be longest fully overhead; in the model it is
+          longest at about {peak.shoulder}° of shoulder flexion and {((1 - shAt(180).mtu / shAt(peak.shoulder!).mtu) * 100).toFixed(0)}%
+          shorter at 180°. That is partly real geometry (past a point, raising the arm moves the humerus back toward the
+          long head&apos;s origin) and partly a limit of the model: Arm26&apos;s scapula is fixed, whereas a real
+          scapula rotates upward as the arm goes overhead, and the model moves in one plane only, without the shoulder
+          rotation and abduction that also change long-head length. The overhead range is where this model is least
+          trustworthy, which is exactly where the training question lives.
+        </p>
+        <p>
+          The numbers are geometric: muscle length at full activation in a generic adult, with OpenSim&apos;s default
+          muscle parameters. They say where a muscle works on its length–tension curve, not how much it will grow.
+        </p>
+        <Code file="tools/opensim/arm26_analysis.py" region="sweep" caption="The sweeps behind the two graphs." />
       </Section>
 
-      <Section n="05" title="From model to training">
+      <Section n="04" title="From model to training">
         <p>
-          The model gave me a hypothesis: if the long head is longest with the arm overhead, overhead extensions should
-          load it in a lengthened position that pushdowns do not. Research supports a version of this. In a 12-week
-          study of untrained adults, each arm trained in one position, overhead elbow extensions produced substantially
-          greater triceps growth than the same exercise with the arm at the side [4].
+          The model makes a testable prediction: overhead extensions load the long head at a longer length than
+          pushdowns. Research supports a version of it. In a 12-week study of untrained adults, each arm trained in one
+          position, overhead elbow extensions produced substantially greater triceps growth than the same exercise with
+          the arm at the side (Maeo et al., 2023).
         </p>
         <p>
           I built my triceps work around that: a heavier pushdown set first, then overhead extensions lowered over three
           to four seconds, finishing with partial reps in the most stretched part of the range. I log each session with
-          a 1–5 score for rep quality, and change the plan only when the log gives a reason.
+          a 1–5 score for rep quality, and change the plan only when the log gives a reason. One study of untrained
+          participants is evidence, not a law, and my log is a sample of one with no control: it guides my training
+          without proving anything.
         </p>
-        <Note label="Caution">
-          One study of untrained participants is evidence, not a law. My own log is a sample of one with no control. It
-          guides my training; it doesn&apos;t prove anything.
-        </Note>
       </Section>
 
-      <Section n="06" title="Assumptions and limitations">
-        <ul>
-          <li>The reference model represents a generic adult. A personalised model needs real segment measurements and a calibrated scaling step, and has not been done.</li>
-          <li>Muscle length is a geometric quantity. Hypertrophy depends on many factors the model doesn&apos;t include.</li>
-          <li>Arm26 is planar: it ignores shoulder rotation and abduction, which also change long-head length.</li>
-          <li>The sketch in Section 02 ignores wrapping around the humeral head and uses invented dimensions.</li>
-        </ul>
-      </Section>
-
-      <Section n="07" title="References">
-        <References
+      <Section n="05" title="Blender model">
+        <p>
+          Before OpenSim, I built a 3D model of my own arm in Blender, scaling the bones to measurements of my arm and
+          sculpting the three triceps heads onto their attachment regions. Its geometry is sculpted rather than
+          simulated, so it shows attachments and poses but computes nothing.
+        </p>
+        <Pending
+          title="Add the Blender model"
           items={[
-            <>S. L. Delp et al., &ldquo;OpenSim: open-source software to create and analyze dynamic simulations of movement,&rdquo; <em>IEEE Transactions on Biomedical Engineering</em> 54(11), 1940–1950, 2007.</>,
-            <>A. Seth et al., &ldquo;OpenSim: simulating musculoskeletal dynamics and neuromuscular control to study human and animal movement,&rdquo; <em>PLoS Computational Biology</em> 14(7), e1006223, 2018.</>,
-            <>K. R. S. Holzbaur, W. M. Murray and S. L. Delp, &ldquo;A model of the upper extremity for simulating musculoskeletal surgery and analyzing neuromuscular control,&rdquo; <em>Annals of Biomedical Engineering</em> 33(6), 829–840, 2005.</>,
-            <>S. Maeo et al., &ldquo;Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position,&rdquo; <em>European Journal of Sport Science</em> 23(7), 1240–1250, 2023.</>,
+            "Renders (front, side, overhead pose) to public/images/biomechanics/",
+            "Or a decimated .glb (under ~5 MB) for an interactive viewer",
           ]}
         />
       </Section>
+
+      <p className="text-sm text-faint mt-10">
+        Full source: <a className="link" href={`${repo}/tools/opensim/arm26_analysis.py`}>tools/opensim/arm26_analysis.py</a>.
+        Model and bone geometry: Arm26 from the opensim-models repository (Apache 2.0).
+      </p>
     </Page>
   );
 }

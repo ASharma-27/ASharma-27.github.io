@@ -94,16 +94,20 @@ def main():
     d = pathlib.Path(a.data)
     items = [(str(p), 1) for p in sorted((d / "yes").iterdir())] + [(str(p), 0) for p in sorted((d / "no").iterdir())]
     labels = [y for _, y in items]
+    # region: split
     tr, te = train_test_split(items, test_size=0.2, stratify=labels, random_state=a.seed)
     tr, va = train_test_split(tr, test_size=0.2, stratify=[y for _, y in tr], random_state=a.seed)
+    # endregion: split
     (ROOT / "analysis/mri/splits.json").write_text(json.dumps({"train": tr, "val": va, "test": te}, indent=0))
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dl = lambda it, tf, sh: DataLoader(Files(it, tf), batch_size=32, shuffle=sh)
     loaders = {"train": dl(tr, TF_TRAIN, True), "val": dl(va, TF_EVAL, False), "test": dl(te, TF_EVAL, False)}
 
+    # region: model
     model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
     model.fc = nn.Linear(model.fc.in_features, 2)
+    # endregion: model
     model = model.to(device)
     opt = torch.optim.Adam(model.parameters(), lr=1e-4)
     loss_fn = nn.CrossEntropyLoss()
@@ -118,11 +122,13 @@ def main():
             loss = loss_fn(model(x), y)
             loss.backward(); opt.step()
             total += loss.item() * len(y)
+        # region: select
         v = evaluate(model, loaders["val"], device)
         history.append({"epoch": epoch + 1, "train_loss": total / len(tr), **{f"val_{k}": v[k] for k in ("accuracy", "auc")}})
         print(history[-1])
         if (v["auc"] or 0) > best_auc:
             best_auc, best = v["auc"] or 0, copy.deepcopy(model.state_dict())
+        # endregion: select
 
     model.load_state_dict(best)
     out = {"split_sizes": {k: len(v) for k, v in (("train", tr), ("val", va), ("test", te))},

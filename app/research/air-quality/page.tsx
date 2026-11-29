@@ -3,7 +3,8 @@ import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Layout";
-import { Figure, Note, Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { Figure, Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { Code } from "@/components/Code";
 import AirDemo from "@/components/AirDemo";
 import { Plot } from "@/components/Plot";
 import { bySlug } from "@/content/projects";
@@ -36,13 +37,7 @@ export default function AirQuality() {
 
   return (
     <Page>
-      <ProjectHeader p={p}>
-        <Note label="Reconstruction">
-          I originally ran this test during my research on interpolation, using public hourly air-quality data. This page is a
-          later reconstruction written for the site.{" "}
-          {real ? "It uses real hourly data." : "Until the original data is added, it runs on a clearly synthetic series."}
-        </Note>
-      </ProjectHeader>
+      <ProjectHeader p={p} />
 
       <Section n="01" title="Question">
         <p>
@@ -53,7 +48,10 @@ export default function AirQuality() {
         <p>
           It is the question from my <Link className="link" href="/research/interpolation/">research on
           interpolation</Link> asked of real-looking data: what can you say about the gaps between the points you
-          have?
+          have? I first ran this test during that research on public hourly air-quality data; this page rebuilds it.{" "}
+          {real
+            ? "It uses one week of real hourly data from one station."
+            : "Until the original data is added it runs on a synthetic series: a daily cycle plus four short episodes and noise."}
         </p>
       </Section>
 
@@ -66,8 +64,11 @@ export default function AirQuality() {
         <p>
           Three reconstructions: joining samples with straight lines; one global polynomial through regularly spaced
           samples; and one global polynomial through Chebyshev-spaced samples, which cluster toward the ends of the
-          week as the theory recommends.
+          week as the theory recommends. The 25 µg/m³ episode threshold is illustrative, and real monitoring uses
+          continuous instruments rather than sparse samples: the point is the mathematics of reconstruction, not a
+          monitoring design.
         </p>
+        <Code file="lib/num/air.ts" region="reconstruct" caption="Straight lines between samples, or one global polynomial through them (barycentric form, on [−1, 1])." />
       </Section>
 
       <section className="py-14 border-b border-line">
@@ -141,13 +142,6 @@ export default function AirQuality() {
         )}
       </Section>
 
-      <Section n="05" title="Limitations">
-        <ul>
-          <li>{real ? "One station and one week." : "The series is synthetic: a daily cycle plus four short episodes and noise."}</li>
-          <li>Real monitoring uses continuous instruments, not sparse samples. The point here is the mathematics of reconstruction, not a monitoring design.</li>
-          <li>The 25 µg/m³ threshold is illustrative.</li>
-        </ul>
-      </Section>
     </Page>
   );
 }
