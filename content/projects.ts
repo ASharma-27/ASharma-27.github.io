@@ -201,12 +201,12 @@ export const projects: Project[] = [
     kicker: "Regression analysis",
     summary:
       "What can a regression say about salaries once experience is held constant, and what can it not say?",
-    dates: "Grade 10 – 11 (2024–26)",
-    role: "Mentorship project",
-    status: "completed",
+    dates: "Mentorship 2024–26; this version 2026",
+    role: "Mentorship question; new analysis written for this site",
+    status: "extension",
     art: "regression",
-    ready: false,
-    pending: ["Original Excel workbook", "Python notebook", "Dataset source"],
+    ready: true,
+    pending: ["Original Excel workbook, if you find it"],
   },
   {
     slug: "reconciliation",

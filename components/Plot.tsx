@@ -34,6 +34,7 @@ type Props = {
 const fmt = (v: number, log: boolean) => {
   if (log) {
     const e = Math.round(Math.log10(v));
+    if (v >= 0.01 && v < 10000) return String(Math.round(v * 1000) / 1000);
     return `1e${e}`;
   }
   if (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0)) return v.toExponential(0);
