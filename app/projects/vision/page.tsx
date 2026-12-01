@@ -7,11 +7,11 @@ import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 import { greyPng } from "@/lib/png";
 
 const p = bySlug("vision");
-export const metadata: Metadata = { title: "Face recognition", description: p.summary };
+export const metadata: Metadata = { title: "Face recognition", description: describe(p.summary) };
 
 type MS = [number, number];
 type D = {

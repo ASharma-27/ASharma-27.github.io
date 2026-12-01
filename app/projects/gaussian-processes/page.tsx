@@ -8,11 +8,11 @@ import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import GpDemo from "@/components/GpDemo";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 import { argmax, initialWells, posteriorGrid, syntheticField, type Pt } from "@/lib/num/gp";
 
 const p = bySlug("gaussian-processes");
-export const metadata: Metadata = { title: "Gaussian processes", description: p.summary };
+export const metadata: Metadata = { title: "Gaussian processes", description: describe(p.summary) };
 
 const G = 40;
 const kern = { variance: 0.25, lengthscale: 0.15, noise: 1e-4 };

@@ -1,3 +1,4 @@
+import { describe } from "@/content/site";
 import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
@@ -11,7 +12,7 @@ import { bySlug } from "@/content/projects";
 import { evaluate, reconstruct, sampleTimes, syntheticPM25, type Method } from "@/lib/num/air";
 
 const p = bySlug("air-quality");
-export const metadata: Metadata = { title: "Sampling and air-quality peaks", description: p.summary };
+export const metadata: Metadata = { title: "Sampling and air-quality peaks", description: describe(p.summary) };
 
 /** Real data, once supplied: public/data/air-quality.csv with one column "pm25" of hourly values. */
 function loadSeries(): { series: number[]; real: boolean } {

@@ -5,10 +5,10 @@ import Lazy3D from "@/components/three/Lazy3D";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
 import { media } from "@/content/media";
-import { showPending } from "@/content/site";
+import { showPending, describe } from "@/content/site";
 
 const p = bySlug("rocketry");
-export const metadata: Metadata = { title: "Model rocketry", description: p.summary };
+export const metadata: Metadata = { title: "Model rocketry", description: describe(p.summary) };
 
 const specs: [string, string][] = [
   ["Configuration", "Single stage"],

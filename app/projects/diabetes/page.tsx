@@ -7,10 +7,10 @@ import { Figure, ProjectHeader, Section } from "@/components/Blocks";
 import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("diabetes");
-export const metadata: Metadata = { title: "Diabetes classification", description: p.summary };
+export const metadata: Metadata = { title: "Diabetes classification", description: describe(p.summary) };
 
 type TestRes = {
   auc: number;

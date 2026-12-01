@@ -7,10 +7,10 @@ import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import Lazy3D from "@/components/three/Lazy3D";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("biomechanics");
-export const metadata: Metadata = { title: "Computational anatomy", description: p.summary };
+export const metadata: Metadata = { title: "Computational anatomy", description: describe(p.summary) };
 
 type M = { mtu: number; fiber_norm: number; ma_elbow: number; ma_shoulder: number };
 type Row = Record<string, M> & { elbow?: number; shoulder?: number };

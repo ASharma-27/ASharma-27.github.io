@@ -6,11 +6,11 @@ import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import InterpPlayground from "@/components/InterpPlayground";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 import { gaussLegendre, interpolate, l2Error, maxError, nodes, sample, TEST_FUNCTIONS } from "@/lib/num/interp";
 
 const p = bySlug("interpolation");
-export const metadata: Metadata = { title: "Lagrange interpolation at Legendre zeros", description: p.summary };
+export const metadata: Metadata = { title: "Lagrange interpolation at Legendre zeros", description: describe(p.summary) };
 
 const runge = TEST_FUNCTIONS.find((t) => t.id === "runge")!.f;
 const absf = TEST_FUNCTIONS.find((t) => t.id === "abs")!.f;

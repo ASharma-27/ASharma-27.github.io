@@ -1,3 +1,4 @@
+import { describe } from "@/content/site";
 import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
@@ -9,7 +10,7 @@ import { bySlug } from "@/content/projects";
 import { brassBuoyancy, waterDensityKell } from "@/lib/num/physics";
 
 const p = bySlug("buoyancy");
-export const metadata: Metadata = { title: "Temperature, density and buoyancy", description: p.summary };
+export const metadata: Metadata = { title: "Temperature, density and buoyancy", description: describe(p.summary) };
 
 /** IA data: public/data/buoyancy.csv — temperature_C, weight_air_N, weight_water_{1,2,3}_N */
 function loadData() {
