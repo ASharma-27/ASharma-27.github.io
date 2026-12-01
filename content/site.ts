@@ -13,7 +13,7 @@ export const site = {
   description:
     "Amit Sharma's portfolio: mathematics research, applied modelling, Arbor Modelling's Meridian risk analytics, and physics and engineering projects.",
   /** Google Search Console HTML-tag verification code (the content="..." value). null until set. */
-  googleVerification: null as string | null,
+  googleVerification: "sFwOAh457oOPfJIrR9EbSRzoBdVpaA6_39v3ZuJ1DPo" as string | null,
   url: "https://asharma-27.github.io",
   links: {
     github: "https://github.com/ASharma-27",
