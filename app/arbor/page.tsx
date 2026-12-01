@@ -5,11 +5,11 @@ import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 import { ASSETS, rollingBacktest, toCorr } from "@/lib/num/covariance";
 
 const p = bySlug("meridian");
-export const metadata: Metadata = { title: "Arbor", description: p.summary };
+export const metadata: Metadata = { title: "Arbor Modelling: Meridian risk analytics", description: describe(p.summary) };
 
 /**
  * Set to true only once the numbers below have been checked against the real

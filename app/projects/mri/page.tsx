@@ -5,10 +5,10 @@ import { Page } from "@/components/Layout";
 import { Pending, ProjectHeader, Section } from "@/components/Blocks";
 import { Code } from "@/components/Code";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("mri");
-export const metadata: Metadata = { title: "Brain MRI classification", description: p.summary };
+export const metadata: Metadata = { title: "Brain MRI classification", description: describe(p.summary) };
 
 function load() {
   const f = path.join(process.cwd(), "public/data/mri.json");

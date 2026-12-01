@@ -1,3 +1,4 @@
+import { describe } from "@/content/site";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
 import { Figure, Pending, ProjectHeader, Section } from "@/components/Blocks";
@@ -6,7 +7,7 @@ import { bySlug } from "@/content/projects";
 import { media } from "@/content/media";
 
 const p = bySlug("engineering-club");
-export const metadata: Metadata = { title: "Engineering Club", description: p.summary };
+export const metadata: Metadata = { title: "Engineering Club", description: describe(p.summary) };
 
 /**
  * Fill in the real sessions from your workshop materials. Leave arrays empty

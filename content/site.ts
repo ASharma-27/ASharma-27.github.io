@@ -8,8 +8,12 @@ export const site = {
   name: "Amit Sharma",
   shortName: "A. Sharma",
   tagline: "Mathematics, computation, and the systems they describe.",
+  /** Used as the home page title in search results. Keep the name first: search engines weigh titles heavily. */
+  title: "Amit Sharma – Research & Projects",
   description:
-    "Research, applied modelling and experiments in mathematics, physics and engineering.",
+    "Amit Sharma's portfolio: mathematics research, applied modelling, Arbor Modelling's Meridian risk analytics, and physics and engineering projects.",
+  /** Google Search Console HTML-tag verification code (the content="..." value). null until set. */
+  googleVerification: null as string | null,
   url: "https://asharma-27.github.io",
   links: {
     github: "https://github.com/ASharma-27",
@@ -44,6 +48,9 @@ export const site = {
  * finished content.
  */
 export const showPending = process.env.NEXT_PUBLIC_SHOW_PENDING === "1";
+
+/** Page description with the site owner's name attached, so search results tie the page to the name. */
+export const describe = (summary: string) => `${summary.replace(/\.?\s*$/, ".")} By ${site.name}.`;
 
 /** The mentor's name if confirmed (or in preview builds), otherwise a description. */
 export const mentorLabel = () =>

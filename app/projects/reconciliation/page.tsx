@@ -4,10 +4,10 @@ import { ProjectHeader, Section } from "@/components/Blocks";
 import { Code } from "@/components/Code";
 import ReconDemo from "@/components/ReconDemo";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("reconciliation");
-export const metadata: Metadata = { title: "Trade reconciliation", description: p.summary };
+export const metadata: Metadata = { title: "Trade reconciliation", description: describe(p.summary) };
 
 export default function Recon() {
   const repo = `${site.links.github}/ASharma-27.github.io/blob/main`;

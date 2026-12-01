@@ -4,10 +4,10 @@ import { ButtonLink, Figure, Pending, ProjectHeader, Section } from "@/component
 import { Gallery } from "@/components/Gallery";
 import { bySlug } from "@/content/projects";
 import { media } from "@/content/media";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("vedic-sadhana");
-export const metadata: Metadata = { title: "Vedic Sadhana Foundation", description: p.summary };
+export const metadata: Metadata = { title: "Vedic Sadhana Foundation", description: describe(p.summary) };
 
 const steps = [
   ["Registration", "Families register ahead. Registration numbers set how many devices to prepare and how to staff the welcome desk and demonstrations."],

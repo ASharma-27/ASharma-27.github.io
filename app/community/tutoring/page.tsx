@@ -4,11 +4,11 @@ import { ButtonLink, Figure, Note, Pending, ProjectHeader, Section } from "@/com
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 import { sample } from "@/lib/num/interp";
 
 const p = bySlug("tutoring");
-export const metadata: Metadata = { title: "Mathematics tutoring", description: p.summary };
+export const metadata: Metadata = { title: "Mathematics tutoring", description: describe(p.summary) };
 
 export default function Tutoring() {
   const f = (x: number) => x ** 3 - 3 * x;

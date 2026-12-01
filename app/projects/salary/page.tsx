@@ -7,10 +7,10 @@ import { Code } from "@/components/Code";
 import { Plot } from "@/components/Plot";
 import { Tex } from "@/components/Tex";
 import { bySlug } from "@/content/projects";
-import { site } from "@/content/site";
+import { site, describe } from "@/content/site";
 
 const p = bySlug("salary");
-export const metadata: Metadata = { title: "Salary regression", description: p.summary };
+export const metadata: Metadata = { title: "Salary regression", description: describe(p.summary) };
 
 type Coef = { b: number; se: number; lo: number; hi: number };
 type D = {
