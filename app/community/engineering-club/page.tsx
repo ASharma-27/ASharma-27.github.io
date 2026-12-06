@@ -1,7 +1,7 @@
 import { describe } from "@/content/site";
 import type { Metadata } from "next";
 import { Page } from "@/components/Layout";
-import { Figure, Pending, ProjectHeader, Section } from "@/components/Blocks";
+import { ButtonLink, Pending, ProjectHeader, Section } from "@/components/Blocks";
 import { Gallery } from "@/components/Gallery";
 import { bySlug } from "@/content/projects";
 import { media } from "@/content/media";
@@ -62,15 +62,31 @@ export default function EngineeringClub() {
         <Pending title="Session list for each part" items={["Fill in the tracks array in app/community/engineering-club/page.tsx from your slides or handouts", "Example exercises at two difficulty levels"]} />
       </Section>
 
-      <Section n="03" title="CAD gallery">
-        {media["engineering-club"].length ? (
-          <Gallery id="engineering-club" />
-        ) : (
-          <Pending title="CAD files and photos" items={["Renders or screenshots of club designs", "STL/GLB exports for an interactive viewer", "Workshop photos (with permission)"]} />
-        )}
-        <Figure provenance="Pending" caption="Selected project demonstrations will appear here once the original files are added. Newly made demonstrations will be labelled as new.">
-          <div className="h-24 flex items-center justify-center text-sm text-faint font-mono">no files yet</div>
-        </Figure>
+      <Section n="03" title="Teaching slides">
+        <p>
+          This is the deck I teach the club from: 24 slides across five weekly sessions. Part 1 covers Python, from
+          variables to functions, and ends with a gear ratio calculator. Part 2 moves to 3D design in Onshape or Fusion
+          360, from a first sketch to an exported phone stand ready to print. Students work in pairs, one who has coded
+          before and one who has used CAD, and every lesson has a &ldquo;Try it&rdquo; task with a bonus for those who
+          finish early.
+        </p>
+        <figure className="my-9 not-prose">
+          <a href="/papers/engineering-club-code-cad-teaching-deck.pdf" rel="noopener" className="block rounded-[3px] border border-line bg-bg p-3 sm:p-5 hover:opacity-90 transition-opacity">
+            <img
+              src="/images/engineering-club/teaching-deck-preview.jpg"
+              alt="All 24 slides of the Code + CAD course: Python lessons on variables, input, decisions, loops and functions, a gear ratio project, then CAD lessons on sketching, extruding, fillets and holes, a keychain tag, exporting STL files and a phone stand"
+              className="w-full h-auto rounded-[3px]"
+              loading="lazy"
+            />
+          </a>
+          <figcaption className="mt-3 text-[0.84rem] leading-relaxed text-muted max-w-[68ch]">
+            Code + CAD: a starter course. Engineering Club, 2026. Click the slides to open the full deck.
+          </figcaption>
+        </figure>
+        <div className="not-prose">
+          <ButtonLink href="/papers/engineering-club-code-cad-teaching-deck.pdf">Open the teaching deck (PDF, 24 slides)</ButtonLink>
+        </div>
+        {media["engineering-club"].length > 0 && <Gallery id="engineering-club" />}
       </Section>
     </Page>
   );
